@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>รถเข็นยา EMB3741 3D สมจริง และผังไฟ EcoFlow 12V</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=4.4" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-row">
+      <div>
+        <div class="title-badge"><span class="dot"></span>SolidWorks v4 Spec · Photorealistic PBR 3D</div>
+        <h1>รถเข็นยา EMB3741 ชุดไฟ EcoFlow 12V (v4)</h1>
+        <p class="sub">
+          โมเดล 3D และผังไฟตรงตามแบบ <b>SolidWorks v4</b>: คอม AIO 15.6" (RS-485 ในตัว) บนเสา BAILIDA SXP · สแกนเนอร์ Honeywell 1470g ·
+          EcoFlow RIVER 3 Plus + Delta EADP-120GRA · บอร์ด Waveshare ×5 บนราง DIN 3 แถวช่องล่าง + กล่องฟิวส์ WP-665A2 (GND+LED) + พัดลม Sunon 80 mm
+        </p>
+        <div class="spec-pills">
+          <span class="spec-pill">🖥️ AIO 15.6" (RS-485 ในตัว) + เสา SXP</span>
+          <span class="spec-pill">🔋 EcoFlow RIVER 3 Plus + Delta EADP-120GRA</span>
+          <span class="spec-pill">🔌 5× Waveshare (DIN 3 แถว) + WP-665A2 (12CH LED)</span>
+          <span class="spec-pill">🌀 พัดลม Sunon 80 mm · ตัด C14/สวิตช์แดงออก</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs-bar" aria-label="มุมมองงานวิศวกรรม">
+    <div class="tabs" role="tablist">
+      <button id="t-cart" role="tab" aria-selected="true" data-tab="cart">🛒 รถเข็น 3D</button>
+      <button id="t-power" role="tab" aria-selected="false" data-tab="power">⚡ ระบบไฟภายใน 3D</button>
+      <button id="t-wiring" role="tab" aria-selected="false" data-tab="wiring">🖼️ ผังไฟ (รูปจริง)</button>
+      <button id="t-detail" role="tab" aria-selected="false" data-tab="detail">📐 แผนไฟ 2D ละเอียด (ต่อตามได้)</button>
+    </div>
+  </nav>
+
+  <!-- Shared 3D View (used by Tab 1: Cart 3D & Tab 2: Internal Power 3D) -->
+  <section id="v3d" class="view on">
+    <div class="wrap3d">
+      <div class="stage-col">
+        <div class="stage" id="stage">
+          <div class="stage-top-hud">
+            <div class="hud-pill" id="hud-tip">💡 คลิกที่ลิ้นชักเพื่อดึงเข้า-ออก · คลิกอุปกรณ์เพื่อดูรูปจริงและสเปก</div>
+            <div class="hud-lighting" aria-label="แสงสตูดิโอ">
+              <button data-light="bright" aria-pressed="true">สตูดิโอสว่าง</button>
+              <button data-light="clinic" aria-pressed="false">ห้องยา</button>
+              <button data-light="dark" aria-pressed="false">สตูดิโอมืด</button>
+            </div>
+          </div>
+
+          <div class="labels-layer" id="labels"></div>
+          <div class="hint">ลากซ้ายเพื่อหมุน · ล้อเมาส์เพื่อซูม · ลากขวาเพื่อเลื่อน · คลิกลิ้นชัก/อุปกรณ์เพื่อโต้ตอบ</div>
+
+          <!-- Photorealistic Component Inspector Card -->
+          <div class="inspector-card" id="inspector">
+            <button class="inspector-close" id="inspector-close" aria-label="ปิด">✕</button>
+            <img class="inspector-thumb" id="ins-img" src="" alt="" />
+            <div class="inspector-body">
+              <h4 class="inspector-title" id="ins-title"></h4>
+              <p class="inspector-dim mono" id="ins-dim"></p>
+              <p class="inspector-desc" id="ins-desc"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside>
+        <div class="box">
+          <h3>มุมกล้อง</h3>
+          <div class="seg" id="cams">
+            <button data-c="front" aria-pressed="false">หน้า</button>
+            <button data-c="back" aria-pressed="false">หลัง</button>
+            <button data-c="iso" aria-pressed="true">เฉียง</button>
+            <button data-c="side" aria-pressed="false">ข้าง</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <h3>ควบคุมตัวรถ & แหล่งจ่าย 12V</h3>
+          <label class="chk"><input type="checkbox" id="chk-xray" /> ตัวรถโปร่งใส (X-Ray เห็นข้างใน)</label>
+          <label class="chk"><input type="checkbox" id="chk-d18" /> ดึงถาดช่อง 18 ออก</label>
+          <label class="chk"><input type="checkbox" id="chk-door" /> เปิดฝาล่าง (เซอร์วิส)</label>
+          <label class="chk"><input type="checkbox" id="chk-back" /> ถอดแผงหลัง (ดูบอร์ด/กลอน)</label>
+          <label class="chk"><input type="checkbox" id="chk-lbl" checked /> แสดงป้ายชื่ออุปกรณ์</label>
+          <label class="chk"><input type="checkbox" id="chk-dims" /> แสดงเส้นบอกขนาดจริง (mm)</label>
+          <label class="chk"><input type="checkbox" id="chk-flow" checked /> แสดงไฟวิ่งตามสาย (Signal Flow)</label>
+
+          <div style="margin-top:10px">
+            <div class="seg seg-2" id="pmode3d">
+              <button data-pm="cig" aria-pressed="false">แบบ 1: จุดบุหรี่</button>
+              <button data-pm="adp" aria-pressed="true">แบบ 2: Delta 12V</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="box" id="wires-box">
+          <h3>แสดง/ซ่อนชุดสายไฟ 3D</h3>
+          <label class="chk"><input type="checkbox" data-w="v12" checked /> <i class="sw" style="background:#ef4444"></i> +12V (บอร์ด/กลอน/พัดลม)</label>
+          <label class="chk"><input type="checkbox" data-w="gnd" checked /> <i class="sw" style="background:#334155"></i> GND (สายลบ)</label>
+          <label class="chk"><input type="checkbox" data-w="ac" checked /> <i class="sw" style="background:#94a3b8"></i> AC 220V (AIO + Delta)</label>
+          <label class="chk"><input type="checkbox" data-w="rs485" checked /> <i class="sw" style="background:#a855f7"></i> RS-485 (จาก AIO → B1–B5)</label>
+          <label class="chk"><input type="checkbox" data-w="sensor" checked /> <i class="sw" style="background:#10b981"></i> เซนเซอร์กลอน / E-Stop → DI</label>
+          <label class="chk"><input type="checkbox" data-w="hdmi" checked /> <i class="sw" style="background:#3b82f6"></i> USB สแกนเนอร์ → AIO</label>
+        </div>
+
+        <div class="box">
+          <h3>อุปกรณ์ภายในรถ (คลิกเพื่อซูมดู)</h3>
+          <ul class="parts" id="parts-list"></ul>
+          <p class="note">
+            ตรงตาม SolidWorks v4: WP-665A2 (GND+LED ในตัว ฿500) · Sunon 80mm (฿188) · Delta EADP-120GRA หลัง EcoFlow ·
+            Waveshare ×5 บนราง DIN 3 แถว + Wire Duct 25×25 ×2 · ฝาหลังเหลือรูยางกันบาดคล้องขอแขวนสาย + ช่องพัดลม 80mm (ตัด C14 และสวิตช์แดงออก)
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Tab 3: Photo Wiring Diagram -->
+  <section id="vwiring" class="view"></section>
+
+  <!-- Tab 4: Detailed 2D Schematic + Tables + Checklist -->
+  <section id="vdetail" class="view"></section>
+
+  <script type="module">
+    import { EMB3741Viewer, COMPONENTS_META } from './js/cart3d.js?v=4.4';
+    import { renderPhotoWiringTab, renderDetailTab } from './js/diagrams.js?v=4.4';
+
+    const stageEl = document.getElementById('stage');
+    const labelsEl = document.getElementById('labels');
+    const inspectorEl = document.getElementById('inspector');
+    const insImg = document.getElementById('ins-img');
+    const insTitle = document.getElementById('ins-title');
+    const insDim = document.getElementById('ins-dim');
+    const insDesc = document.getElementById('ins-desc');
+
+    let currentPowerMode = 'adp';
+
+    function showInspector(meta) {
+      insTitle.textContent = meta.name;
+      insDim.textContent = meta.dim;
+      insDesc.textContent = meta.desc;
+      if (meta.img) {
+        insImg.src = meta.img;
+        insImg.style.display = 'block';
+      } else {
+        insImg.style.display = 'none';
+      }
+      inspectorEl.classList.add('open');
+
+      document.querySelectorAll('#parts-list button').forEach((b) => {
+        b.classList.toggle('hi', b.dataset.id === meta.id);
+      });
+    }
+
+    document.getElementById('inspector-close').addEventListener('click', () => {
+      inspectorEl.classList.remove('open');
+    });
+
+    // Init 3D Viewer
+    const viewer = new EMB3741Viewer(stageEl, labelsEl, showInspector);
+
+    // Populate Sidebar Parts List with real thumbnails
+    const partsList = document.getElementById('parts-list');
+    for (const c of COMPONENTS_META) {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.dataset.id = c.id;
+      btn.innerHTML = c.img
+        ? `<img class="p-thumb" src="${c.img}" alt="${c.name}" /><span class="p-txt"><strong>${c.name}</strong><small>${c.dim}</small></span>`
+        : `<span class="p-icon">${c.icon || '⚙️'}</span><span class="p-txt"><strong>${c.name}</strong><small>${c.dim}</small></span>`;
+      btn.addEventListener('click', () => viewer.focusComponent(c.id));
+      li.appendChild(btn);
+      partsList.appendChild(li);
+    }
+
+    // Lighting Switcher
+    document.querySelectorAll('.hud-lighting button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.hud-lighting button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', 'true');
+        viewer.setLighting(btn.dataset.light);
+      });
+    });
+
+    // Camera Presets
+    document.querySelectorAll('#cams button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#cams button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', 'true');
+        viewer.setCameraPreset(btn.dataset.c);
+      });
+    });
+
+    // Checkboxes
+    const bindChk = (id, key) => {
+      const el = document.getElementById(id);
+      el.addEventListener('change', () => viewer.setState({ [key]: el.checked }));
+    };
+    bindChk('chk-xray', 'xray');
+    bindChk('chk-d18', 'drawer18Open');
+    bindChk('chk-door', 'doorOpen');
+    bindChk('chk-back', 'backRemoved');
+    bindChk('chk-lbl', 'showLabels');
+    bindChk('chk-dims', 'showDims');
+    bindChk('chk-flow', 'animateFlow');
+
+    // Wire Toggles
+    document.querySelectorAll('#wires-box input[data-w]').forEach((inp) => {
+      inp.addEventListener('change', () => {
+        viewer.state.wireVis[inp.dataset.w] = inp.checked;
+        viewer.setState({});
+      });
+    });
+
+    // 12V Power Mode Sync (3D + Detail Tab)
+    function setPowerMode(m) {
+      currentPowerMode = m;
+      document.querySelectorAll('#pmode3d button').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.pm === m));
+      });
+      viewer.setState({ powerMode: m });
+      renderDetailTab(document.getElementById('vdetail'), currentPowerMode, setPowerMode);
+    }
+
+    document.querySelectorAll('#pmode3d button').forEach((btn) => {
+      btn.addEventListener('click', () => setPowerMode(btn.dataset.pm));
+    });
+
+    // Render 2D Tabs
+    renderPhotoWiringTab(document.getElementById('vwiring'));
+    renderDetailTab(document.getElementById('vdetail'), currentPowerMode, setPowerMode);
+
+    // Tab Navigation
+    const v3d = document.getElementById('v3d');
+    const vwiring = document.getElementById('vwiring');
+    const vdetail = document.getElementById('vdetail');
+    const wiresBox = document.getElementById('wires-box');
+
+    function switchTab(tab, updateHash = true) {
+      document.querySelectorAll('.tabs button').forEach((b) => {
+        b.setAttribute('aria-selected', String(b.dataset.tab === tab));
+      });
+      v3d.classList.toggle('on', tab === 'cart' || tab === 'power');
+      vwiring.classList.toggle('on', tab === 'wiring');
+      vdetail.classList.toggle('on', tab === 'detail');
+
+      if (tab === 'cart') {
+        wiresBox.style.display = 'none';
+        document.getElementById('chk-back').checked = false;
+        document.getElementById('chk-door').checked = false;
+        viewer.setState({ backRemoved: false, doorOpen: false, xray: false });
+        document.getElementById('chk-xray').checked = false;
+        viewer.setCameraPreset('iso');
+        document.querySelectorAll('#cams button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.c === 'iso')));
+        setTimeout(() => viewer.resize(), 40);
+      } else if (tab === 'power') {
+        wiresBox.style.display = 'block';
+        document.getElementById('chk-back').checked = true;
+        document.getElementById('chk-door').checked = true;
+        viewer.setState({ backRemoved: true, doorOpen: true, xray: false });
+        document.getElementById('chk-xray').checked = false;
+        viewer.setCameraPreset('back');
+        document.querySelectorAll('#cams button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.c === 'back')));
+        setTimeout(() => viewer.resize(), 40);
+      }
+
+      if (updateHash) history.replaceState(null, '', '#' + tab);
+    }
+
+    document.querySelectorAll('.tabs button').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Respect initial URL hash (default to 'cart' so user immediately sees the upgraded 3D!)
+    const initHash = location.hash.replace('#', '');
+    if (['cart', 'power', 'wiring', 'detail'].includes(initHash)) {
+      switchTab(initHash, false);
+    } else {
+      switchTab('cart', false);
+    }
+  </script>
+</body>
+</html>
