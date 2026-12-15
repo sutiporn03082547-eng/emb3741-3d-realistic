@@ -175,7 +175,7 @@ export class EMB3741Viewer {
       drawer18Open: false,
       doorOpen: false,
       backRemoved: false,
-      showLabels: true,
+      showLabels: false,
       showDims: false,
       animateFlow: true,
       powerMode: 'adp',
@@ -1429,6 +1429,7 @@ export class EMB3741Viewer {
 
   _initLabels() {
     this.labelsEl.innerHTML = '';
+    this.labelsEl.style.display = this.state.showLabels ? 'block' : 'none';
     for (const c of COMPONENTS_META) {
       const el = document.createElement('button');
       el.type = 'button';
