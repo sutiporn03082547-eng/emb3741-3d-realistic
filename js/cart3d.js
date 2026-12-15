@@ -881,61 +881,164 @@ export class EMB3741Viewer {
     perfPlate.receiveShadow = true;
     this.elecRoot.add(perfPlate);
 
-    // EcoFlow RIVER 3 Plus (exact 234 × 147 × 231 mm, sitting at X=+55..+289, Y=189..336, Z=174..405)
+    // EcoFlow RIVER 3 Plus — 100% Real Geometry (Advice SKU A0179874: 234 W × 232 D × 146 H mm, 4.7 kg)
     const eco = new THREE.Group();
-    eco.position.set(...posMM(172, 262.5, 290));
-    const ecoMain = new THREE.Mesh(new RoundedBoxGeometry(mm(234), mm(147), mm(231), 4, 0.016), this.mat.ecoflowBody);
+    eco.position.set(...posMM(172, 262, 290));
+
+    // Main horizontal graphite-black shell (234 × 146 × 232 mm) with smooth rounded corners
+    const ecoMain = new THREE.Mesh(new RoundedBoxGeometry(mm(234), mm(146), mm(232), 5, 0.018), this.mat.ecoflowBody);
     ecoMain.castShadow = true;
     ecoMain.receiveShadow = true;
     eco.add(ecoMain);
 
-    const ecoTop = new THREE.Mesh(new RoundedBoxGeometry(mm(236), mm(32), mm(233), 3, 0.012), this.mat.ecoflowTrim);
-    ecoTop.position.y = mm(54);
-    eco.add(ecoTop);
-
-    const ecoHandle = new THREE.Mesh(new RoundedBoxGeometry(mm(160), mm(18), mm(34), 3, 0.008), this.mat.ecoflowTrim);
-    ecoHandle.position.set(0, mm(74), -mm(88));
-    eco.add(ecoHandle);
-
-    // Two black nylon hold-down straps securing EcoFlow during hospital transport
-    for (const sz of [-mm(52), mm(52)]) {
-      const strapTop = new THREE.Mesh(new THREE.BoxGeometry(mm(240), mm(3), mm(18)), this.mat.rubberDark);
-      strapTop.position.set(0, mm(74.5), sz);
-      eco.add(strapTop);
-      for (const sx of [-mm(119), mm(119)]) {
-        const strapSide = new THREE.Mesh(new THREE.BoxGeometry(mm(3), mm(150), mm(18)), this.mat.rubberDark);
-        strapSide.position.set(sx, 0, sz);
-        eco.add(strapSide);
+    // 4 low-profile corner rubber feet (height 4 mm)
+    for (const fx of [-mm(92), mm(92)]) {
+      for (const fz of [-mm(86), mm(86)]) {
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(mm(26), mm(4), mm(26)), this.mat.rubberDark);
+        foot.position.set(fx, -mm(74), fz);
+        eco.add(foot);
       }
     }
 
+    // Flat stackable top inlay panel + rear recessed carry handle trough
+    const ecoTopPad = new THREE.Mesh(new RoundedBoxGeometry(mm(196), mm(3), mm(168), 3, 0.004), this.mat.ecoflowTrim);
+    ecoTopPad.position.set(0, mm(72.5), mm(16));
+    eco.add(ecoTopPad);
+    const rearHandlePocket = new THREE.Mesh(new RoundedBoxGeometry(mm(152), mm(26), mm(28), 3, 0.006), this.mat.rubberDark);
+    rearHandlePocket.position.set(0, mm(46), -mm(106));
+    eco.add(rearHandlePocket);
+
+    // Front recessed glossy-black faceplate (+Z = +116 mm)
+    const frontBezel = new THREE.Mesh(new RoundedBoxGeometry(mm(204), mm(112), mm(6), 4, 0.012), this.mat.rubberDark);
+    frontBezel.position.set(0, mm(4), mm(114));
+    eco.add(frontBezel);
+
+    // Front upper-left: Round covered 12V car outlet cap (Ø34 mm) + pull tab
+    const carCap = new THREE.Mesh(new THREE.CylinderGeometry(mm(17), mm(17), mm(7), 24), this.mat.ecoflowTrim);
+    carCap.rotation.x = Math.PI / 2;
+    carCap.position.set(-mm(66), mm(26), mm(117.5));
+    eco.add(carCap);
+    const carTab = new THREE.Mesh(new THREE.BoxGeometry(mm(10), mm(6), mm(4)), this.mat.ecoflowTrim);
+    carTab.position.set(-mm(66), mm(8), mm(117.5));
+    eco.add(carTab);
+
+    // Front upper-center: Wide LCD/OLED display screen (76 × 32 mm)
     const ecoScreen = new THREE.Mesh(
-      new THREE.PlaneGeometry(mm(118), mm(58)),
+      new THREE.PlaneGeometry(mm(76), mm(32)),
       new THREE.MeshStandardMaterial({
         map: makeEcoFlowScreenTexture(),
         emissiveMap: makeEcoFlowScreenTexture(),
         emissive: new THREE.Color(0xffffff),
-        emissiveIntensity: 0.65,
-        roughness: 0.12,
+        emissiveIntensity: 0.72,
+        roughness: 0.1,
       })
     );
-    ecoScreen.position.set(-mm(32), mm(12), mm(116.5));
+    ecoScreen.position.set(-mm(2), mm(30), mm(117.6));
     eco.add(ecoScreen);
 
-    for (let i = 0; i < 3; i++) {
-      const rx = -mm(58) + i * mm(42);
-      const sock = new THREE.Mesh(new RoundedBoxGeometry(0.026, 0.026, 0.008, 2, 0.003), this.mat.rubberDark);
-      sock.position.set(rx, mm(18), -mm(116));
-      eco.add(sock);
-      if (i < 2) {
-        const plug = new THREE.Mesh(new RoundedBoxGeometry(0.02, 0.02, 0.022, 2, 0.004), this.mat.anodizedDark);
-        plug.position.set(rx, mm(18), -mm(126));
-        eco.add(plug);
+    // Front center below screen: USB-A | USB-C 100W | USB-A + white LED dot
+    for (const ux of [-mm(26), mm(22)]) {
+      const usbA = new THREE.Mesh(new THREE.BoxGeometry(mm(13), mm(5.5), mm(3)), this.mat.anodizedDark);
+      usbA.position.set(ux, mm(5), mm(117.2));
+      eco.add(usbA);
+    }
+    const usbC = new THREE.Mesh(new RoundedBoxGeometry(mm(9.5), mm(3.8), mm(3), 2, 0.0015), this.mat.anodizedDark);
+    usbC.position.set(-mm(2), mm(5), mm(117.2));
+    eco.add(usbC);
+    const statusDot = new THREE.Mesh(
+      new THREE.CircleGeometry(mm(1.8), 16),
+      new THREE.MeshBasicMaterial({ color: 0xffffff })
+    );
+    statusDot.position.set(-mm(2), -mm(7), mm(117.7));
+    eco.add(statusDot);
+
+    // Front upper-right: 1× Universal Thai AC Output socket (42 × 42 mm)
+    const frontAc = new THREE.Mesh(new RoundedBoxGeometry(mm(42), mm(42), mm(4), 2, 0.003), this.mat.ecoflowTrim);
+    frontAc.position.set(mm(64), mm(24), mm(117));
+    eco.add(frontAc);
+    for (const hy of [-mm(9), mm(9)]) {
+      const slot = new THREE.Mesh(new THREE.BoxGeometry(mm(18), mm(4), mm(2)), this.mat.rubberDark);
+      slot.position.set(mm(64), mm(24) + hy, mm(118.5));
+      eco.add(slot);
+    }
+
+    // Front buttons: DC ON/OFF (left), LIGHT ON/OFF (lower-left), Main Power (lower-center), AC ON/OFF (right)
+    for (const [bx, by] of [[-mm(66), -mm(9)], [-mm(66), -mm(30)], [mm(64), -mm(9)]]) {
+      const pillBtn = new THREE.Mesh(new RoundedBoxGeometry(mm(18), mm(7), mm(4), 2, 0.003), this.mat.ecoflowTrim);
+      pillBtn.position.set(bx, by, mm(117.2));
+      eco.add(pillBtn);
+    }
+    const pwrBtn = new THREE.Mesh(new THREE.CylinderGeometry(mm(7.5), mm(7.5), mm(4), 20), this.mat.ecoflowTrim);
+    pwrBtn.rotation.x = Math.PI / 2;
+    pwrBtn.position.set(-mm(2), -mm(30), mm(117.2));
+    eco.add(pwrBtn);
+
+    // Front bottom edge: Full-width frosted white LED light bar (176 × 8 mm)
+    const ledBar = new THREE.Mesh(
+      new RoundedBoxGeometry(mm(176), mm(8.5), mm(5), 3, 0.004),
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, emissive: 0xf8fafc, emissiveIntensity: 0.25, roughness: 0.25 })
+    );
+    ledBar.position.set(0, -mm(52), mm(115.5));
+    eco.add(ledBar);
+
+    // Left & Right sides: Angled 45° diagonal ventilation louvers (76 × 52 mm)
+    for (const sideSign of [-1, 1]) {
+      const ventFrame = new THREE.Mesh(new RoundedBoxGeometry(mm(3), mm(52), mm(76), 2, 0.004), this.mat.rubberDark);
+      ventFrame.position.set(sideSign * mm(116.5), mm(18), mm(6));
+      eco.add(ventFrame);
+      for (let vi = -4; vi <= 4; vi++) {
+        const slat = new THREE.Mesh(new THREE.BoxGeometry(mm(4), mm(36), mm(2.6)), this.mat.ecoflowTrim);
+        slat.position.set(sideSign * mm(117), mm(18), mm(6) + vi * mm(7.5));
+        slat.rotation.x = Math.PI / 4;
+        eco.add(slat);
       }
     }
-    const acInPlug = new THREE.Mesh(new RoundedBoxGeometry(0.024, 0.022, 0.024, 2, 0.004), this.mat.anodizedDark);
-    acInPlug.position.set(mm(74), -mm(16), -mm(125));
+
+    // Back panel (-Z = -116 mm): Center inputs (IEC AC IN left, Orange XT60 center, White USB-B right) + 2× Rear AC outputs
+    const rearIec = new THREE.Mesh(new RoundedBoxGeometry(mm(26), mm(20), mm(5), 2, 0.002), this.mat.rubberDark);
+    rearIec.position.set(-mm(24), mm(10), -mm(115.5));
+    eco.add(rearIec);
+    const acInPlug = new THREE.Mesh(new RoundedBoxGeometry(mm(22), mm(18), mm(22), 2, 0.004), this.mat.anodizedDark);
+    acInPlug.position.set(-mm(24), mm(10), -mm(125));
     eco.add(acInPlug);
+
+    // Orange XT60 Solar/Car input
+    const xt60 = new THREE.Mesh(
+      new RoundedBoxGeometry(mm(16), mm(10), mm(5), 2, 0.002),
+      new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.4 })
+    );
+    xt60.position.set(mm(4), mm(12), -mm(115.5));
+    eco.add(xt60);
+
+    // White USB-B UPS comms port
+    const usbB = new THREE.Mesh(
+      new RoundedBoxGeometry(mm(12), mm(12), mm(5), 2, 0.002),
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35 })
+    );
+    usbB.position.set(mm(24), mm(12), -mm(115.5));
+    eco.add(usbB);
+
+    // 2× Rear Universal AC Output sockets (lower-left & lower-right) with AIO & Delta plugs inserted
+    for (const rx of [-mm(68), mm(68)]) {
+      const sock = new THREE.Mesh(new RoundedBoxGeometry(mm(40), mm(40), mm(5), 2, 0.003), this.mat.ecoflowTrim);
+      sock.position.set(rx, -mm(22), -mm(115.5));
+      eco.add(sock);
+      const plug = new THREE.Mesh(new RoundedBoxGeometry(mm(22), mm(22), mm(22), 2, 0.004), this.mat.anodizedDark);
+      plug.position.set(rx, -mm(22), -mm(126));
+      eco.add(plug);
+    }
+
+    // Two black nylon hold-down straps securing EcoFlow during hospital transport
+    for (const sz of [-mm(52), mm(52)]) {
+      const strapTop = new THREE.Mesh(new THREE.BoxGeometry(mm(240), mm(3), mm(16)), this.mat.rubberDark);
+      strapTop.position.set(0, mm(74.2), sz);
+      eco.add(strapTop);
+      for (const sx of [-mm(119), mm(119)]) {
+        const strapSide = new THREE.Mesh(new THREE.BoxGeometry(mm(3), mm(148), mm(16)), this.mat.rubberDark);
+        strapSide.position.set(sx, 0, sz);
+        eco.add(strapSide);
+      }
+    }
 
     this.elecRoot.add(eco);
     this._registerPickable(eco, 'ecoflow');
