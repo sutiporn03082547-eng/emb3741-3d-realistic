@@ -758,43 +758,63 @@ export class EMB3741Viewer {
     vesaPlate.position.set(...posMM(0, 1340, 62));
     g.add(vesaPlate);
 
-    // Industrial AIO 15.6" Panel PC (Exact 398 × 242 × 52 mm) + Twin Wi-Fi Antennas with Brass SMA Connectors!
+    // Industrial AIO 15.6" Panel PC — Exact iDEETECH I156-PIF (390 W × 247.6 H × 68 D mm: 20mm IP65 front + 48mm rear finned chassis)
     const aioGroup = new THREE.Group();
-    aioGroup.position.set(...posMM(0, 1345, 92));
+    aioGroup.position.set(...posMM(0, 1345, 100));
     aioGroup.rotation.x = -0.10;
 
-    const chassis = new THREE.Mesh(new RoundedBoxGeometry(mm(398), mm(242), mm(52), 3, 0.008), this.mat.aioBody);
-    chassis.castShadow = true;
-    aioGroup.add(chassis);
+    // Front IP65 housing (390 × 247.6 × 20 mm)
+    const frontHousing = new THREE.Mesh(new RoundedBoxGeometry(mm(390), mm(247.6), mm(20), 3, 0.006), this.mat.aioBody);
+    frontHousing.position.z = mm(24);
+    frontHousing.castShadow = true;
+    aioGroup.add(frontHousing);
+
+    // Rear aluminum heatsink chassis (362 × 220 × 48 mm -> Total exact depth = 68 mm)
+    const rearChassis = new THREE.Mesh(new RoundedBoxGeometry(mm(362), mm(220), mm(48), 3, 0.006), this.mat.anodizedDark);
+    rearChassis.position.z = -mm(10);
+    rearChassis.castShadow = true;
+    aioGroup.add(rearChassis);
 
     // Twin Industrial Wi-Fi Antennas + Brass SMA Connectors
-    for (const ax of [-mm(168), mm(168)]) {
+    for (const ax of [-mm(155), mm(155)]) {
       const sma = new THREE.Mesh(new THREE.CylinderGeometry(mm(5.5), mm(5.5), mm(10), 14), this.mat.brass);
-      sma.position.set(ax, mm(121 + 5), -mm(4));
+      sma.position.set(ax, mm(110 + 5), -mm(10));
       aioGroup.add(sma);
       const ant = new THREE.Mesh(new THREE.CylinderGeometry(mm(3.5), mm(5), mm(108), 14), this.mat.rubberDark);
-      ant.position.set(ax, mm(121 + 60), -mm(4));
+      ant.position.set(ax, mm(110 + 60), -mm(10));
       ant.castShadow = true;
       aioGroup.add(ant);
     }
 
-    for (let i = 0; i < 13; i++) {
-      const fin = new THREE.Mesh(new THREE.BoxGeometry(mm(13), mm(175), mm(9)), this.mat.anodizedDark);
-      fin.position.set(mm(-156 + i * 26), 0, -mm(28));
-      aioGroup.add(fin);
+    // Horizontal rear heatsink cooling fins + VESA 100×100 mm M4 bolts
+    for (let i = -4; i <= 4; i++) {
+      const fy = mm(i * 22);
+      if (Math.abs(i * 22) > 56) {
+        const fin = new THREE.Mesh(new THREE.BoxGeometry(mm(330), mm(5), mm(8)), this.mat.aioBody);
+        fin.position.set(0, fy, -mm(35));
+        aioGroup.add(fin);
+      }
+    }
+    for (const vx of [-mm(50), mm(50)]) {
+      for (const vy of [-mm(50), mm(50)]) {
+        const bolt = new THREE.Mesh(new THREE.CylinderGeometry(mm(3.5), mm(3.5), mm(6), 12), this.mat.chrome);
+        bolt.rotation.x = Math.PI / 2;
+        bolt.position.set(vx, vy, -mm(35));
+        aioGroup.add(bolt);
+      }
     }
 
-    // Bottom I/O Port Strip: RS-485 DB9/Phoenix (green), 2× RJ45 LAN, 2× USB 3.0 (blue), DC 12V barrel
-    const rsPort = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.012, 0.016), this.mat.phoenixGreen);
-    rsPort.position.set(-0.085, -0.122, -0.006);
+    // Bottom I/O Port Strip (2× DB9 RS-232/485, 2× GbE LAN, 4× USB 3.0, DC 9–36V Phoenix)
+    const rsPort = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.012, 0.016), this.mat.phoenixGreen);
+    rsPort.position.set(-0.095, -mm(112), -mm(10));
     aioGroup.add(rsPort);
-    for (const lx of [-0.035, -0.010]) {
+    for (const lx of [-0.045, -0.020]) {
       const lan = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.012, 0.016), this.mat.chrome);
-      lan.position.set(lx, -0.122, -0.006);
+      lan.position.set(lx, -mm(112), -mm(10));
       aioGroup.add(lan);
     }
-    const usbPort = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.010, 0.016), this.mat.blueMount);
-    usbPort.position.set(0.035, -0.122, -0.006);
+    const usbPort = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.010, 0.016), this.mat.blueMount);
+    usbPort.position.set(0.035, -mm(112), -mm(10));
     aioGroup.add(usbPort);
 
     this.monitorScreenMat = new THREE.MeshPhysicalMaterial({
@@ -807,12 +827,12 @@ export class EMB3741Viewer {
       clearcoat: 1.0,
       clearcoatRoughness: 0.06,
     });
-    const screen = new THREE.Mesh(new THREE.PlaneGeometry(mm(366), mm(206)), this.monitorScreenMat);
-    screen.position.set(0, 0.003, mm(26.6));
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(mm(346), mm(195)), this.monitorScreenMat);
+    screen.position.set(0, 0.002, mm(34.5));
     aioGroup.add(screen);
 
     const pwrLed = new THREE.Mesh(new THREE.SphereGeometry(0.0024, 10, 10), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
-    pwrLed.position.set(0.175, -0.108, mm(27));
+    pwrLed.position.set(0.172, -0.108, mm(34.8));
     aioGroup.add(pwrLed);
 
     g.add(aioGroup);
@@ -1026,6 +1046,23 @@ export class EMB3741Viewer {
       const plug = new THREE.Mesh(new RoundedBoxGeometry(mm(22), mm(22), mm(22), 2, 0.004), this.mat.anodizedDark);
       plug.position.set(rx, -mm(22), -mm(126));
       eco.add(plug);
+    }
+
+    // Custom 2.5mm Stainless Sheet-Metal Battery Base Lock Cradle (21_EcoFlow_Base_Lock_Bracket) + 4× M5 Bolts
+    const cradleBase = new THREE.Mesh(new THREE.BoxGeometry(mm(284), mm(3), mm(238)), this.mat.brushedSteel);
+    cradleBase.position.set(0, -mm(76.5), 0);
+    eco.add(cradleBase);
+    for (const wx of [-mm(119), mm(119)]) {
+      const sideLip = new THREE.Mesh(new THREE.BoxGeometry(mm(2.5), mm(28), mm(238)), this.mat.brushedSteel);
+      sideLip.position.set(wx, -mm(61), 0);
+      eco.add(sideLip);
+    }
+    for (const bx of [-mm(131), mm(131)]) {
+      for (const bz of [-mm(85), mm(85)]) {
+        const m5Bolt = new THREE.Mesh(new THREE.CylinderGeometry(mm(4.5), mm(4.5), mm(5), 6), this.mat.chrome);
+        m5Bolt.position.set(bx, -mm(73.5), bz);
+        eco.add(m5Bolt);
+      }
     }
 
     // Two black nylon hold-down straps securing EcoFlow during hospital transport
