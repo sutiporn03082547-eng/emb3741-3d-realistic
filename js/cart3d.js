@@ -1489,19 +1489,47 @@ export class EMB3741Viewer {
       [-190, 204, 110],
     ], 0xef4444, 0.0038);
 
-    // 5 Column lock power harnesses dropping from rear lock decks (Z=28) behind divider (Y=434) into Wire Ducts
-    for (let c = 0; c < 5; c++) {
-      const slot = RELAY_SLOTS[c];
-      const cx = COL_X[c];
+    // 7 Tray-by-Tray Lock Power Harnesses (+12V Relay NO + Common GND) with 12-Pin Quick-Disconnect Plugs!
+    // Each tray (5 locks × 4 wires -> reduced to 12 wires via Common GND + Common DGND) unplugs independently at rear-left (X=-320)
+    const plugMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35, metalness: 0.15 });
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.65, metalness: 0.1 });
+    // Vertical spiral-wrapped main trunk (7 bundles × 12 wires = 84 wires, Ø22mm) at rear-left X=-332, Z=28
+    const mainTrunk = new THREE.Mesh(new THREE.CylinderGeometry(mm(11), mm(11), mm(770), 14), trunkMat);
+    mainTrunk.position.set(...posMM(-332, 580, 28));
+    this.elecRoot.add(mainTrunk);
+
+    for (let r = 0; r < 7; r++) {
+      const ly = ROW_Y[r] - 22;
+      // 12-Pin Quick-Disconnect Connector block (Yellow) at rear-left of each tray
+      const plug = new THREE.Mesh(new RoundedBoxGeometry(mm(24), mm(18), mm(16), 2, 0.002), plugMat);
+      plug.position.set(...posMM(-314, ly, 28));
+      this.elecRoot.add(plug);
+
+      // Horizontal +12V Relay NO loom along rear of tray (Z=30) from Quick-Disconnect to all 5 locks
+      this._addWireMM('v12', [
+        [-332, ly, 28],
+        [-314, ly, 28],
+        [COL_X[4], ly, 30],
+      ], 0xef4444, 0.0026, r === 0);
+
+      // Short branch taps forward from tray loom into each of the 5 locks on this tray
+      for (let c = 0; c < 5; c++) {
+        this._addWireMM('v12', [
+          [COL_X[c] - 6, ly, 30],
+          [COL_X[c] - 6, ly, 58],
+        ], 0xef4444, 0.0016, false);
+      }
+    }
+    // Lower bay distribution from vertical trunk (-332, 204, 28) -> Wire Ducts (-190, -80) -> Waveshare B1..B5
+    for (let b = 0; b < 5; b++) {
+      const slot = RELAY_SLOTS[b];
       const ductX = slot.x < -180 ? -190 : -80;
       this._addWireMM('v12', [
-        [slot.x, 224, slot.z],
-        [ductX, 204, slot.z],
+        [-332, 204, 28],
         [ductX, 204, 28],
-        [cx + 18, 204, 28],
-        [cx + 18, 434, 28],
-        [cx + 18, 942, 28],
-      ], 0xef4444, 0.0026, c === 2);
+        [ductX, 204, slot.z],
+        [slot.x, 224, slot.z],
+      ], 0xef4444, 0.0028, b === 0);
     }
 
     // 3. GND Black Bus: Delta -> WP-665A2 integrated GND bus -> Boards & Fan
@@ -1542,19 +1570,30 @@ export class EMB3741Viewer {
       [-25, 228, 295],  // B3
     ], 0xa855f7, 0.0036);
 
-    // 5. DI Sensor Green Lines from rear lock decks (Z=24) into Waveshare B1..B5
-    for (let c = 0; c < 5; c++) {
-      const slot = RELAY_SLOTS[c];
-      const cx = COL_X[c];
+    // 5. DI Sensor Green Lines (Passive Dry Contact: DIx + Common DGND) per Tray -> Quick-Disconnect -> Waveshare B1..B5
+    for (let r = 0; r < 7; r++) {
+      const ly = ROW_Y[r] - 22;
+      this._addWireMM('sensor', [
+        [-332, ly - 5, 24],
+        [-314, ly - 5, 24],
+        [COL_X[4], ly - 5, 24],
+      ], 0x10b981, 0.0022, false);
+      for (let c = 0; c < 5; c++) {
+        this._addWireMM('sensor', [
+          [COL_X[c] + 6, ly - 5, 24],
+          [COL_X[c] + 6, ly - 5, 58],
+        ], 0x10b981, 0.0014, false);
+      }
+    }
+    for (let b = 0; b < 5; b++) {
+      const slot = RELAY_SLOTS[b];
       const ductX = slot.x < -180 ? -190 : -80;
       this._addWireMM('sensor', [
-        [slot.x + 18, 224, slot.z],
-        [ductX + 6, 200, slot.z],
+        [-332, 200, 22],
         [ductX + 6, 200, 22],
-        [cx + 24, 200, 22],
-        [cx + 24, 434, 22],
-        [cx + 24, 942, 22],
-      ], 0x10b981, 0.0022, false);
+        [ductX + 6, 200, slot.z],
+        [slot.x + 18, 224, slot.z],
+      ], 0x10b981, 0.0024, false);
     }
 
     // 6. Honeywell 1470g USB -> SXP Pole -> AIO
