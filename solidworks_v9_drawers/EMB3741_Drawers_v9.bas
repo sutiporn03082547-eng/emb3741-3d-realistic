@@ -514,7 +514,9 @@ Private Function AddFixed(aa As SldWorks.AssemblyDoc, ad As SldWorks.ModelDoc2, 
     Dim c As SldWorks.Component2
     Set c = aa.AddComponent5(path, swAddComponentConfigOptions_CurrentSelectedConfig, "", False, "", x, y, z)
     If c Is Nothing Then Set AddFixed = Nothing: Exit Function
-    c.Transform2 = MakeXf(x, y, z)
+    Dim xfA As SldWorks.MathTransform
+    Set xfA = MakeXf(x, y, z)
+    c.Transform2 = xfA
     If fixIt Then
         ad.ClearSelection2 True
         c.Select4 False, Nothing, False
@@ -611,28 +613,40 @@ Sub BUILD_v9()
     ad.ClearSelection2 True
     LogLine "TRAY_MATES_SUPPRESSED=" & nSup
     stage = "tray_fix": LogLine "STAGE;tray_fix"
-    For i = 0 To UBound(comps)
-        Set c = comps(i)
-        If InStr(c.Name2, "SubAsm_Tray_With_5Locks-") = 1 Then
-            stage = "tray_xf " & c.Name2
+    ad.EditRebuild3
+    LogLine "REBUILT_AFTER_SUPPRESS"
+    Dim xfT As SldWorks.MathTransform, tnm As String, ti As Integer
+    For ti = 1 To 7
+        tnm = "SubAsm_Tray_With_5Locks-" & ti
+        stage = "tray_get " & tnm: LogLine "STEP;get;" & tnm
+        Set c = Nothing
+        Set c = aa.GetComponentByName(tnm)
+        If c Is Nothing Then
+            LogLine "TRAY_NOT_FOUND;" & tnm
+        Else
+            stage = "tray_xf " & tnm: LogLine "STEP;read_xf;" & tnm
             t = c.Transform2.ArrayData
             tn = CInt((0.921 - t(10)) / 0.079) + 1
+            LogLine "STEP;tn=" & tn & ";y=" & MM(t(10)) & ";z=" & MM(t(11))
             If tn >= 1 And tn <= 7 Then
-                stage = "tray_move " & c.Name2
-                c.Transform2 = MakeXf(t(9), t(10), 0.025)
-                stage = "tray_fix " & c.Name2
+                stage = "tray_move " & tnm: LogLine "STEP;move;" & tnm
+                Set xfT = MakeXf(t(9), t(10), 0.025)
+                c.Transform2 = xfT
+                stage = "tray_fix " & tnm: LogLine "STEP;fix;" & tnm
                 ad.ClearSelection2 True
                 c.Select4 False, Nothing, False
                 aa.FixComponent
-                trayName(tn) = c.Name2: trayY(tn) = t(10): nT = nT + 1
-                LogLine "TRAY;T" & tn & ";" & c.Name2 & ";fixed=" & c.IsFixed & ";xf=" & XfStr(c)
+                ad.ClearSelection2 True
+                trayName(tn) = tnm: trayY(tn) = t(10): nT = nT + 1
+                LogLine "TRAY;T" & tn & ";" & tnm & ";fixed=" & c.IsFixed & ";xf=" & XfStr(c)
             End If
         End If
-    Next i
+    Next ti
     LogLine "TRAYS_FOUND=" & nT
 
     ' --- 2b. monitor arm down
     stage = "arm": LogLine "STAGE;arm"
+    comps = aa.GetComponents(True)
 
     For i = 0 To UBound(comps)
         Set c = comps(i)
@@ -642,7 +656,8 @@ Sub BUILD_v9()
             ad.ClearSelection2 True
             c.Select4 False, Nothing, False
             aa.UnfixComponent
-            c.Transform2 = MakeXf(t(9), t(10) + ARM_DY, t(11))
+            Set xfT = MakeXf(t(9), t(10) + ARM_DY, t(11))
+            c.Transform2 = xfT
             ad.ClearSelection2 True
             c.Select4 False, Nothing, False
             aa.FixComponent
