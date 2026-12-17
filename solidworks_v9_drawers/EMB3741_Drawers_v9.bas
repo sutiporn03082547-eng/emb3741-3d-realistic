@@ -18,10 +18,25 @@ Const ARM_DY As Double = -0.0408
 Const TRAVEL As Double = 0.28
 
 Dim swApp As SldWorks.SldWorks
-Dim fLog As Integer
+Dim logPath As String
+Dim stage As String
+Dim nErr As Long
+
+' log is reopened for every line, so nothing is lost if a run stops
+Private Sub InitLog(ByVal p As String)
+    Dim fh As Integer
+    logPath = p
+    fh = FreeFile
+    Open logPath For Output As #fh
+    Close #fh
+End Sub
 
 Private Sub LogLine(ByVal s As String)
-    Print #fLog, s
+    Dim fh As Integer
+    fh = FreeFile
+    Open logPath For Append As #fh
+    Print #fh, s
+    Close #fh
 End Sub
 
 Private Function MM(ByVal v As Double) As String
@@ -88,15 +103,14 @@ End Sub
 Sub CHECK_v9()
     Dim e As Long, w As Long, i As Long, k As Integer, s As String
     Set swApp = Application.SldWorks
-    fLog = FreeFile
-    Open WORKDIR & "CHECK_report_v9.txt" For Output As #fLog
+    InitLog WORKDIR & "CHECK_report_v9.txt"
     LogLine "SW_REVISION=" & swApp.RevisionNumber
     LogLine "WORKDIR=" & WORKDIR
 
     Dim asmDoc As SldWorks.ModelDoc2, asm As SldWorks.AssemblyDoc
     Set asmDoc = swApp.OpenDoc6(WORKDIR & ASM_FILE, swDocASSEMBLY, swOpenDocOptions_Silent, "", e, w)
     LogLine "OPEN_ASM errors=" & e & " warnings=" & w
-    If asmDoc Is Nothing Then LogLine "FATAL: cannot open assembly": Close #fLog: Exit Sub
+    If asmDoc Is Nothing Then LogLine "FATAL: cannot open assembly": Exit Sub
     Set asm = asmDoc
     asm.ResolveAllLightWeightComponents False
     LogLine "ASM_TITLE=" & asmDoc.GetTitle
@@ -171,7 +185,6 @@ nxt:
     ' --- 5. API self-test (separate folder, real model untouched)
     ApiTest
     LogLine "CHECK_DONE"
-    Close #fLog
 End Sub
 
 Private Function MakeBoxSimple(doc As SldWorks.ModelDoc2, ByVal x0 As Double, ByVal y0 As Double, ByVal x1 As Double, ByVal y1 As Double, ByVal depth As Double) As Boolean
@@ -524,12 +537,15 @@ End Function
 Sub BUILD_v9()
     Dim e As Long, w As Long, li As Long, nOK As Long, nFail As Long, i As Long, k As Integer, s As String
     Set swApp = Application.SldWorks
-    fLog = FreeFile
-    Open WORKDIR & "BUILD_report_v9.txt" For Output As #fLog
+    InitLog WORKDIR & "BUILD_report_v9.txt"
+    nErr = 0
     LogLine "SW_REVISION=" & swApp.RevisionNumber
     LogLine "WORKDIR=" & WORKDIR
+    On Error GoTo EH
 
     ' --- 1. new parts
+    stage = "parts": LogLine "STAGE;parts"
+
     Dim allTxt As String, lines As Variant, fIn As Integer, a As Variant
     fIn = FreeFile
     Open WORKDIR & PARTS_FILE For Binary Access Read As #fIn
@@ -549,10 +565,12 @@ Sub BUILD_v9()
     LogLine "PART_FEATURES_OK=" & nOK & " FAILED=" & nFail
 
     ' --- 2. assembly
+    stage = "open_asm": LogLine "STAGE;open_asm"
+
     Dim ad As SldWorks.ModelDoc2, aa As SldWorks.AssemblyDoc
     Set ad = swApp.OpenDoc6(WORKDIR & ASM_FILE, swDocASSEMBLY, swOpenDocOptions_Silent, "", e, w)
     LogLine "OPEN_ASM errors=" & e & " warnings=" & w
-    If ad Is Nothing Then LogLine "FATAL": Close #fLog: Exit Sub
+    If ad Is Nothing Then LogLine "FATAL": Exit Sub
     swApp.ActivateDoc3 ad.GetTitle, False, swDontRebuildActiveDoc, e
     Set aa = ad
     aa.ResolveAllLightWeightComponents False
@@ -561,6 +579,7 @@ Sub BUILD_v9()
     If UCase(Right(at, 7)) = ".SLDASM" Then at = Left(at, Len(at) - 7)
 
     ' --- 2a. trays: suppress their mates, close, fix
+    stage = "tray_mates": LogLine "STAGE;tray_mates"
     Dim comps As Variant, c As SldWorks.Component2, f As SldWorks.Feature, sf As SldWorks.Feature, mt As Object
     Dim trayName(7) As String, trayY(7) As Double, t As Variant, nT As Integer, tn As Integer, nSup As Long, hit As Boolean
     comps = aa.GetComponents(True)
@@ -579,7 +598,7 @@ Sub BUILD_v9()
                         If InStr(mt.MateEntity(k).ReferenceComponent.Name2, "SubAsm_Tray_With_5Locks-") = 1 Then hit = True
                     Next k
                 End If
-                On Error GoTo 0
+                On Error GoTo EH
                 If hit Then
                     If sf.Select2(True, 0) Then nSup = nSup + 1: LogLine "SUPPRESS_MATE;" & sf.Name
                 End If
@@ -591,13 +610,17 @@ Sub BUILD_v9()
     If nSup > 0 Then ad.EditSuppress2
     ad.ClearSelection2 True
     LogLine "TRAY_MATES_SUPPRESSED=" & nSup
+    stage = "tray_fix": LogLine "STAGE;tray_fix"
     For i = 0 To UBound(comps)
         Set c = comps(i)
         If InStr(c.Name2, "SubAsm_Tray_With_5Locks-") = 1 Then
+            stage = "tray_xf " & c.Name2
             t = c.Transform2.ArrayData
             tn = CInt((0.921 - t(10)) / 0.079) + 1
             If tn >= 1 And tn <= 7 Then
+                stage = "tray_move " & c.Name2
                 c.Transform2 = MakeXf(t(9), t(10), 0.025)
+                stage = "tray_fix " & c.Name2
                 ad.ClearSelection2 True
                 c.Select4 False, Nothing, False
                 aa.FixComponent
@@ -609,6 +632,8 @@ Sub BUILD_v9()
     LogLine "TRAYS_FOUND=" & nT
 
     ' --- 2b. monitor arm down
+    stage = "arm": LogLine "STAGE;arm"
+
     For i = 0 To UBound(comps)
         Set c = comps(i)
         If InStr(c.Name2, "14_Monitor_Arm") = 1 Then
@@ -625,11 +650,13 @@ Sub BUILD_v9()
         End If
     Next i
 
-    ' --- 2c. fixed fasteners part at origin
+    ' --- 2c. fixed fasteners
+    stage = "fasteners": LogLine "STAGE;fasteners"
     Set c = AddFixed(aa, ad, WORKDIR & "27_Fasteners_Fixed.SLDPRT", 0, 0, 0, True)
     If c Is Nothing Then LogLine "ADD_FASTENERS=FAIL" Else LogLine "ADD_FASTENERS=OK;" & c.Name2 & ";" & XfStr(c)
 
-    ' --- 2d. shelves + bins + mates
+    ' --- 2d. shelves
+    stage = "shelves_bins": LogLine "STAGE;shelves_bins"
     Dim colX(5) As Double, sh As SldWorks.Component2, bn As SldWorks.Component2, ci As Integer
     Dim r1 As String, r2 As String, r3 As String, pcol As String, nBin As Long, nMateOK As Long
     colX(1) = -0.232: colX(2) = -0.116: colX(3) = 0: colX(4) = 0.116: colX(5) = 0.232
@@ -641,6 +668,7 @@ Sub BUILD_v9()
             Else
                 LogLine "ADD_SHELF;T" & tn & ";" & sh.Name2 & ";" & XfStr(sh)
                 For ci = 1 To 5
+                    stage = "bin T" & tn & " ID" & ci
                     Set bn = AddFixed(aa, ad, WORKDIR & "24_Bin_Drawer.SLDPRT", colX(ci), trayY(tn), 0.025, False)
                     If bn Is Nothing Then
                         LogLine "ADD_BIN;T" & tn & ";ID" & ci & ";FAIL"
@@ -662,6 +690,7 @@ Sub BUILD_v9()
     LogLine "BINS_ADDED=" & nBin & " MATES_OK=" & nMateOK & " (want 35 / 105)"
 
     ' --- 3. rebuild, verify bin positions, save
+    stage = "rebuild_save": LogLine "STAGE;rebuild_save"
     ad.ForceRebuild3 False
     comps = aa.GetComponents(True)
     Dim nBad As Long
@@ -677,8 +706,17 @@ Sub BUILD_v9()
     ad.ShowNamedView2 "*Isometric", 7
     ad.ViewZoomtofit2
     Dim okSave As Boolean
-    okSave = ad.Save3(swSaveAsOptions_Silent, e, w)
-    LogLine "ASM_SAVE=" & okSave & " errors=" & e & " warnings=" & w
+    If nErr = 0 Then
+        okSave = ad.Save3(swSaveAsOptions_Silent, e, w)
+        LogLine "ASM_SAVE=" & okSave & " errors=" & e & " warnings=" & w
+    Else
+        LogLine "ASM_NOT_SAVED because ERR_COUNT=" & nErr & " (assembly left open for inspection)"
+    End If
+    LogLine "ERR_COUNT=" & nErr
     LogLine "BUILD_DONE"
-    Close #fLog
+    Exit Sub
+EH:
+    nErr = nErr + 1
+    LogLine "ERR;" & stage & ";" & Err.Number & ";" & Err.Description
+    Resume Next
 End Sub
