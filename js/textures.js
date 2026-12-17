@@ -223,8 +223,10 @@ export function makeMonitorScreenTexture(activeBin = 18) {
 
   ctx.fillStyle = '#94a3b8';
   ctx.font = '600 16px "IBM Plex Sans Thai", sans-serif';
-  ctx.fillText('Board B3 (ID 3) · CH4 / DI4', 698, 218);
-  ctx.fillText('กลอน XG-07A · Flash-On 0.5s', 698, 246);
+  const bB = Math.floor((activeBin - 1) / 7) + 1;
+  const bCh = ((activeBin - 1) % 7) + 1;
+  ctx.fillText(`Board B${bB} (ID ${bB}) · CH${bCh} / DI${bCh}`, 698, 218);
+  ctx.fillText('กลอน XG-07A/C · Flash-On 0.5s', 698, 246);
 
   // Unlock Button
   ctx.fillStyle = '#10b981';
@@ -251,7 +253,6 @@ export function makeMonitorScreenTexture(activeBin = 18) {
   ctx.fillText('AC OUTPUT: 220V 38W', 718, 484);
   ctx.fillText('LOCK QUEUE: 1 / 4 MAX', 718, 516);
   ctx.fillStyle = '#f59e0b';
-  ctx.fillText('E-STOP (B1-DI8): NORMAL', 718, 548);
 
   return toTex(c);
 }
