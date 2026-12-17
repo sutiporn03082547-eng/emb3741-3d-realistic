@@ -1,7 +1,7 @@
 Attribute VB_Name = "EMB3741_Wiring_v8"
 Option Explicit
 ' =====================================================================
-' EMB3741 Wiring v8b -  SolidWorks 2025 VBA macro (ASCII only) - paths from v7 positions
+' EMB3741 Wiring v8c -  SolidWorks 2025 VBA macro (ASCII only) - paths from v7 positions
 '   Sub CHECK_v8 : read-only. Writes CHECK_report_v8.txt (component boxes,
 '                  harness feature list, sweep/extrude API self-test).
 '   Sub BUILD_v8 : edits 19_Wire_Harness_Routing.SLDPRT in WORKDIR (a COPY):
@@ -273,10 +273,17 @@ Sub BUILD_v8()
 
     Dim fIn As Integer, pts() As Double, xyz As Variant, lo(2) As Double, hi(2) As Double
     Dim transp As Double
+    ' read whole file, accept LF or CRLF line endings
+    Dim allTxt As String, lines As Variant, li As Long
     fIn = FreeFile
-    Open WORKDIR & PATHS_FILE For Input As #fIn
-    Do While Not EOF(fIn)
-        Line Input #fIn, ln
+    Open WORKDIR & PATHS_FILE For Binary Access Read As #fIn
+    allTxt = Space$(LOF(fIn))
+    Get #fIn, , allTxt
+    Close #fIn
+    lines = Split(Replace(allTxt, vbCr, ""), vbLf)
+    LogLine "PATH_LINES=" & (UBound(lines) + 1)
+    For li = 0 To UBound(lines)
+        ln = lines(li)
         If Len(ln) > 2 And Left(ln, 1) <> "#" Then
             a = Split(ln, ";")
             If a(0) = "W" Then
@@ -299,8 +306,7 @@ Sub BUILD_v8()
             If Left(res, 2) = "OK" Then nOK = nOK + 1 Else nFail = nFail + 1
             LogLine a(1) & ";" & res
         End If
-    Loop
-    Close #fIn
+    Next li
 
     doc.FeatureManager.EnableFeatureTree = True
     doc.SketchManager.DisplayWhenAdded = True
