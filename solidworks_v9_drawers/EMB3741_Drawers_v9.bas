@@ -1,7 +1,7 @@
 Attribute VB_Name = "EMB3741_Drawers_v9"
 Option Explicit
 ' =====================================================================
-' EMB3741 v9 - SolidWorks 2025 VBA macro (ASCII only)
+' EMB3741 v9 - SolidWorks 2025 VBA macro (ASCII only) - CHECK_v9 + BUILD_v9
 '   Sub CHECK_v9 : READ-ONLY on the model. Writes CHECK_report_v9.txt:
 '     1. top-level components: fixed/floating + transform
 '     2. every assembly mate: type, entities, dimension value
@@ -13,6 +13,9 @@ Option Explicit
 ' =====================================================================
 Const WORKDIR As String = "C:\Users\User\Desktop\WORK\12-69\12-17\02_SolidWorks_v9_Drawers\"
 Const ASM_FILE As String = "BAILIDA_EMB3741_NewSystem_Assembly.SLDASM"
+Const PARTS_FILE As String = "PARTS_v9.txt"
+Const ARM_DY As Double = -0.0408
+Const TRAVEL As Double = 0.28
 
 Dim swApp As SldWorks.SldWorks
 Dim fLog As Integer
@@ -312,4 +315,370 @@ Private Sub ApiTest()
     ok = ad.Save3(swSaveAsOptions_Silent, e, w)
     LogLine "TEST_SAVE_ASM2=" & ok & " e=" & e
     swApp.CloseDoc ad.GetTitle
+End Sub
+
+' =====================================================================
+' Sub BUILD_v9 : works in WORKDIR (copy of 01 folder) and SAVES there.
+'   1. builds 3 new parts from PARTS_v9.txt:
+'        26_Shelf_Slides_5Bins (outer slide members + slide/lock/shelf screws
+'                               + planes P_COL1..5, STOP)  -> 7x, fixed
+'        24_Bin_Drawer         (bin + front panel + handle + inner slides)
+'                                                          -> 35x, slide 0..280 mm
+'        27_Fasteners_Fixed    (all bolts of fixed parts, assembly frame) -> 1x
+'   2. trays (shelves): their 3 old mates are SUPPRESSED (not deleted),
+'      tray at Y605 is closed (Z 195.96 -> 25), every tray is FIXED
+'   3. monitor arm moved down ARM_DY (VESA plate centre = AIO VESA centre)
+'   4. each bin: Right Plane = shelf P_COLn, Top Plane = shelf Top Plane,
+'      Front Plane to shelf STOP = limit distance 1000..1280 mm
+' =====================================================================
+
+Private Sub Colorize(f As SldWorks.Feature, ByVal r As Double, ByVal g As Double, ByVal b As Double)
+    Dim mp(8) As Double
+    mp(0) = r / 255#: mp(1) = g / 255#: mp(2) = b / 255#
+    mp(3) = 1: mp(4) = 1: mp(5) = 0.5: mp(6) = 0.4: mp(7) = 0: mp(8) = 0
+    On Error Resume Next
+    f.SetMaterialPropertyValues2 mp, swThisConfiguration, Empty
+    On Error GoTo 0
+End Sub
+
+Private Function P3(ByVal s As String, pts() As Double, ByVal k As Integer) As Boolean
+    Dim a As Variant
+    a = Split(s, ",")
+    pts(3 * k) = Val(a(0)) / 1000#: pts(3 * k + 1) = Val(a(1)) / 1000#: pts(3 * k + 2) = Val(a(2)) / 1000#
+    P3 = True
+End Function
+
+Private Function MakeCyl(doc As SldWorks.ModelDoc2, ByVal id As String, pts() As Double, ByVal dia As Double, _
+                         ByVal r As Double, ByVal g As Double, ByVal b As Double) As String
+    Dim sm As SldWorks.SketchManager: Set sm = doc.SketchManager
+    Dim fm As SldWorks.FeatureManager: Set fm = doc.FeatureManager
+    Dim seg As Object, skF As SldWorks.Feature, f As SldWorks.Feature, sd As Object
+    doc.ClearSelection2 True
+    sm.Insert3DSketch True
+    sm.AddToDB = True
+    Set seg = sm.CreateLine(pts(0), pts(1), pts(2), pts(3), pts(4), pts(5))
+    sm.AddToDB = False
+    sm.Insert3DSketch True
+    If seg Is Nothing Then MakeCyl = "FAIL_SKETCH": Exit Function
+    Set skF = doc.Extension.GetLastFeatureAdded
+    On Error Resume Next
+    skF.Name = "P_" & id
+    On Error GoTo 0
+    doc.ClearSelection2 True
+    skF.Select2 False, 4
+    Set sd = fm.CreateDefinition(swFmSweep)
+    sd.CircularProfile = True
+    sd.CircularProfileDiameter = dia
+    On Error Resume Next
+    sd.Merge = False
+    On Error GoTo 0
+    Set f = fm.CreateFeature(sd)
+    If f Is Nothing Then MakeCyl = "FAIL_SWEEP": Exit Function
+    On Error Resume Next
+    f.Name = id
+    On Error GoTo 0
+    Colorize f, r, g, b
+    MakeCyl = "OK"
+End Function
+
+Private Function MakeBox9(doc As SldWorks.ModelDoc2, ByVal id As String, lo() As Double, hi() As Double, _
+                          ByVal r As Double, ByVal g As Double, ByVal b As Double) As String
+    Dim sm As SldWorks.SketchManager: Set sm = doc.SketchManager
+    Dim skF As SldWorks.Feature, f As SldWorks.Feature
+    Dim t0 As Long, off As Double, flipOff As Boolean
+    doc.ClearSelection2 True
+    doc.Extension.SelectByID2 "Front Plane", "PLANE", 0, 0, 0, False, 0, Nothing, 0
+    sm.InsertSketch True
+    sm.AddToDB = True
+    sm.CreateCornerRectangle lo(0), lo(1), 0, hi(0), hi(1), 0
+    sm.AddToDB = False
+    sm.InsertSketch True
+    Set skF = doc.Extension.GetLastFeatureAdded
+    On Error Resume Next
+    skF.Name = "K_" & id
+    On Error GoTo 0
+    doc.ClearSelection2 True
+    skF.Select2 False, 0
+    If Abs(lo(2)) < 0.000001 Then
+        t0 = swStartSketchPlane: off = 0: flipOff = False
+    Else
+        t0 = swStartOffset: off = Abs(lo(2)): flipOff = (lo(2) < 0)
+    End If
+    Set f = doc.FeatureManager.FeatureExtrusion3(True, False, False, swEndCondBlind, 0, hi(2) - lo(2), 0, False, False, False, False, _
+                                 0, 0, False, False, False, False, False, True, True, t0, off, flipOff)
+    If f Is Nothing Then MakeBox9 = "FAIL_EXTRUDE": Exit Function
+    On Error Resume Next
+    f.Name = id
+    On Error GoTo 0
+    Colorize f, r, g, b
+    MakeBox9 = "OK"
+End Function
+
+' offset plane with checked direction. idx = 9 (X, from Right Plane) or 11 (Z, from Front Plane)
+Private Function MakePlane(doc As SldWorks.ModelDoc2, ByVal baseName As String, ByVal dist As Double, ByVal nm As String, ByVal idx As Integer) As String
+    Dim pf As SldWorks.Feature, t As Variant, opt As Long, attempt As Integer
+    For attempt = 0 To 1
+        opt = swRefPlaneReferenceConstraint_Distance
+        If (dist < 0) Xor (attempt = 1) Then opt = opt + swRefPlaneReferenceConstraint_OptionFlip
+        doc.ClearSelection2 True
+        doc.Extension.SelectByID2 baseName, "PLANE", 0, 0, 0, False, 0, Nothing, 0
+        Set pf = doc.FeatureManager.InsertRefPlane(opt, Abs(dist), 0, 0, 0, 0)
+        If pf Is Nothing Then MakePlane = "FAIL": Exit Function
+        t = pf.GetSpecificFeature2.Transform.ArrayData
+        If Abs(t(idx) - dist) < 0.0001 Then
+            pf.Name = nm
+            MakePlane = "OK at " & MM(t(idx))
+            Exit Function
+        End If
+        doc.ClearSelection2 True
+        pf.Select2 False, 0
+        doc.EditDelete
+    Next attempt
+    MakePlane = "FAIL_DIRECTION"
+End Function
+
+Private Function BuildPart(lines As Variant, ByVal startLi As Long, ByVal pname As String, ByRef nOK As Long, ByRef nFail As Long) As Long
+    ' builds lines after PART until END, returns index of END line
+    Dim doc As SldWorks.ModelDoc2, li As Long, a As Variant, res As String, e As Long, w As Long
+    Dim pts(5) As Double, lo(2) As Double, hi(2) As Double, xyz As Variant, i As Integer
+    Set doc = swApp.NewDocument(swApp.GetUserPreferenceStringValue(swDefaultTemplatePart), 0, 0, 0)
+    If doc Is Nothing Then LogLine "FATAL_NEWPART " & pname: BuildPart = UBound(lines): Exit Function
+    Dim mv As SldWorks.ModelView: Set mv = doc.ActiveView
+    If Not mv Is Nothing Then mv.EnableGraphicsUpdate = False
+    doc.FeatureManager.EnableFeatureTree = False
+    doc.SketchManager.DisplayWhenAdded = False
+    li = startLi + 1
+    Do While li <= UBound(lines)
+        If Left(lines(li), 3) = "END" Then Exit Do
+        If Len(lines(li)) > 2 And Left(lines(li), 1) <> "#" Then
+            a = Split(lines(li), ";")
+            If a(0) = "B" Then
+                xyz = Split(a(5), ","): For i = 0 To 2: lo(i) = Val(xyz(i)) / 1000#: Next i
+                xyz = Split(a(6), ","): For i = 0 To 2: hi(i) = Val(xyz(i)) / 1000#: Next i
+                res = MakeBox9(doc, CStr(a(1)), lo, hi, Val(a(2)), Val(a(3)), Val(a(4)))
+            ElseIf a(0) = "S" Then
+                P3 CStr(a(6)), pts, 0: P3 CStr(a(7)), pts, 1
+                res = MakeCyl(doc, CStr(a(1)), pts, Val(a(5)) / 1000#, Val(a(2)), Val(a(3)), Val(a(4)))
+            Else
+                res = "SKIP"
+            End If
+            If Left(res, 2) = "OK" Then nOK = nOK + 1 Else nFail = nFail + 1: LogLine "FAIL;" & pname & ";" & a(1) & ";" & res
+        End If
+        li = li + 1
+    Loop
+    If pname = "26_Shelf_Slides_5Bins" Then
+        LogLine "PLANE P_COL1 " & MakePlane(doc, "Right Plane", -0.232, "P_COL1", 9)
+        LogLine "PLANE P_COL2 " & MakePlane(doc, "Right Plane", -0.116, "P_COL2", 9)
+        LogLine "PLANE P_COL4 " & MakePlane(doc, "Right Plane", 0.116, "P_COL4", 9)
+        LogLine "PLANE P_COL5 " & MakePlane(doc, "Right Plane", 0.232, "P_COL5", 9)
+        LogLine "PLANE STOP " & MakePlane(doc, "Front Plane", -1#, "STOP", 11)
+    End If
+    doc.FeatureManager.EnableFeatureTree = True
+    doc.SketchManager.DisplayWhenAdded = True
+    If Not mv Is Nothing Then mv.EnableGraphicsUpdate = True
+    doc.ForceRebuild3 False
+    Dim ok As Boolean
+    ok = doc.Extension.SaveAs(WORKDIR & pname & ".SLDPRT", swSaveAsCurrentVersion, swSaveAsOptions_Silent, Nothing, e, w)
+    LogLine "PART_SAVED;" & pname & ";" & ok & ";e=" & e & ";bodies=" & BodyCount(doc)
+    BuildPart = li
+End Function
+
+Private Function BodyCount(doc As SldWorks.ModelDoc2) As Long
+    Dim pd As SldWorks.PartDoc, v As Variant
+    Set pd = doc
+    v = pd.GetBodies2(swSolidBody, False)
+    If IsArray(v) Then BodyCount = UBound(v) + 1
+End Function
+
+Private Function MakeXf(ByVal x As Double, ByVal y As Double, ByVal z As Double) As SldWorks.MathTransform
+    Dim d(15) As Double
+    d(0) = 1: d(4) = 1: d(8) = 1: d(9) = x: d(10) = y: d(11) = z: d(12) = 1
+    Set MakeXf = swApp.GetMathUtility.CreateTransform(d)
+End Function
+
+Private Function AddFixed(aa As SldWorks.AssemblyDoc, ad As SldWorks.ModelDoc2, ByVal path As String, _
+                          ByVal x As Double, ByVal y As Double, ByVal z As Double, ByVal fixIt As Boolean) As SldWorks.Component2
+    Dim c As SldWorks.Component2
+    Set c = aa.AddComponent5(path, swAddComponentConfigOptions_CurrentSelectedConfig, "", False, "", x, y, z)
+    If c Is Nothing Then Set AddFixed = Nothing: Exit Function
+    c.Transform2 = MakeXf(x, y, z)
+    If fixIt Then
+        ad.ClearSelection2 True
+        c.Select4 False, Nothing, False
+        aa.FixComponent
+    End If
+    Set AddFixed = c
+End Function
+
+Private Function Mate2Planes(ad As SldWorks.ModelDoc2, aa As SldWorks.AssemblyDoc, ByVal s1 As String, ByVal s2 As String, _
+                             ByVal mtype As Long, ByVal d As Double, ByVal dmax As Double, ByVal dmin As Double) As String
+    Dim ok As Boolean, er As Long, m As Object
+    ad.ClearSelection2 True
+    ok = ad.Extension.SelectByID2(s1, "PLANE", 0, 0, 0, False, 1, Nothing, 0)
+    ok = ok And ad.Extension.SelectByID2(s2, "PLANE", 0, 0, 0, True, 1, Nothing, 0)
+    If Not ok Then Mate2Planes = "FAIL_SELECT": Exit Function
+    Set m = aa.AddMate5(mtype, swMateAlignALIGNED, False, d, dmax, dmin, 0, 0, 0, 0, 0, False, False, 0, er)
+    If m Is Nothing Or er <> 1 Then Mate2Planes = "FAIL_MATE err=" & er Else Mate2Planes = "OK"
+End Function
+
+Sub BUILD_v9()
+    Dim e As Long, w As Long, li As Long, nOK As Long, nFail As Long, i As Long, k As Integer, s As String
+    Set swApp = Application.SldWorks
+    fLog = FreeFile
+    Open WORKDIR & "BUILD_report_v9.txt" For Output As #fLog
+    LogLine "SW_REVISION=" & swApp.RevisionNumber
+    LogLine "WORKDIR=" & WORKDIR
+
+    ' --- 1. new parts
+    Dim allTxt As String, lines As Variant, fIn As Integer, a As Variant
+    fIn = FreeFile
+    Open WORKDIR & PARTS_FILE For Binary Access Read As #fIn
+    allTxt = Space$(LOF(fIn))
+    Get #fIn, , allTxt
+    Close #fIn
+    lines = Split(Replace(allTxt, vbCr, ""), vbLf)
+    LogLine "PARTS_LINES=" & (UBound(lines) + 1)
+    li = 0
+    Do While li <= UBound(lines)
+        If Left(lines(li), 5) = "PART;" Then
+            a = Split(lines(li), ";")
+            li = BuildPart(lines, li, CStr(a(1)), nOK, nFail)
+        End If
+        li = li + 1
+    Loop
+    LogLine "PART_FEATURES_OK=" & nOK & " FAILED=" & nFail
+
+    ' --- 2. assembly
+    Dim ad As SldWorks.ModelDoc2, aa As SldWorks.AssemblyDoc
+    Set ad = swApp.OpenDoc6(WORKDIR & ASM_FILE, swDocASSEMBLY, swOpenDocOptions_Silent, "", e, w)
+    LogLine "OPEN_ASM errors=" & e & " warnings=" & w
+    If ad Is Nothing Then LogLine "FATAL": Close #fLog: Exit Sub
+    swApp.ActivateDoc3 ad.GetTitle, False, swDontRebuildActiveDoc, e
+    Set aa = ad
+    aa.ResolveAllLightWeightComponents False
+    Dim at As String
+    at = ad.GetTitle
+    If UCase(Right(at, 7)) = ".SLDASM" Then at = Left(at, Len(at) - 7)
+
+    ' --- 2a. trays: suppress their mates, close, fix
+    Dim comps As Variant, c As SldWorks.Component2, f As SldWorks.Feature, sf As SldWorks.Feature, mt As Object
+    Dim trayName(7) As String, trayY(7) As Double, t As Variant, nT As Integer, tn As Integer, nSup As Long, hit As Boolean
+    comps = aa.GetComponents(True)
+    ad.ClearSelection2 True
+    Set f = ad.FirstFeature
+    Do While Not f Is Nothing
+        If f.GetTypeName2 = "MateGroup" Then
+            Set sf = f.GetFirstSubFeature
+            Do While Not sf Is Nothing
+                hit = False
+                On Error Resume Next
+                Set mt = Nothing
+                Set mt = sf.GetSpecificFeature2
+                If Not mt Is Nothing Then
+                    For k = 0 To mt.GetMateEntityCount - 1
+                        If InStr(mt.MateEntity(k).ReferenceComponent.Name2, "SubAsm_Tray_With_5Locks-") = 1 Then hit = True
+                    Next k
+                End If
+                On Error GoTo 0
+                If hit Then
+                    If sf.Select2(True, 0) Then nSup = nSup + 1: LogLine "SUPPRESS_MATE;" & sf.Name
+                End If
+                Set sf = sf.GetNextSubFeature
+            Loop
+        End If
+        Set f = f.GetNextFeature
+    Loop
+    If nSup > 0 Then ad.EditSuppress2
+    ad.ClearSelection2 True
+    LogLine "TRAY_MATES_SUPPRESSED=" & nSup
+    For i = 0 To UBound(comps)
+        Set c = comps(i)
+        If InStr(c.Name2, "SubAsm_Tray_With_5Locks-") = 1 Then
+            t = c.Transform2.ArrayData
+            tn = CInt((0.921 - t(10)) / 0.079) + 1
+            If tn >= 1 And tn <= 7 Then
+                c.Transform2 = MakeXf(t(9), t(10), 0.025)
+                ad.ClearSelection2 True
+                c.Select4 False, Nothing, False
+                aa.FixComponent
+                trayName(tn) = c.Name2: trayY(tn) = t(10): nT = nT + 1
+                LogLine "TRAY;T" & tn & ";" & c.Name2 & ";fixed=" & c.IsFixed & ";xf=" & XfStr(c)
+            End If
+        End If
+    Next i
+    LogLine "TRAYS_FOUND=" & nT
+
+    ' --- 2b. monitor arm down
+    For i = 0 To UBound(comps)
+        Set c = comps(i)
+        If InStr(c.Name2, "14_Monitor_Arm") = 1 Then
+            LogLine "ARM_BEFORE;" & XfStr(c)
+            t = c.Transform2.ArrayData
+            ad.ClearSelection2 True
+            c.Select4 False, Nothing, False
+            aa.UnfixComponent
+            c.Transform2 = MakeXf(t(9), t(10) + ARM_DY, t(11))
+            ad.ClearSelection2 True
+            c.Select4 False, Nothing, False
+            aa.FixComponent
+            LogLine "ARM_AFTER;" & XfStr(c) & ";fixed=" & c.IsFixed
+        End If
+    Next i
+
+    ' --- 2c. fixed fasteners part at origin
+    Set c = AddFixed(aa, ad, WORKDIR & "27_Fasteners_Fixed.SLDPRT", 0, 0, 0, True)
+    If c Is Nothing Then LogLine "ADD_FASTENERS=FAIL" Else LogLine "ADD_FASTENERS=OK;" & c.Name2 & ";" & XfStr(c)
+
+    ' --- 2d. shelves + bins + mates
+    Dim colX(5) As Double, sh As SldWorks.Component2, bn As SldWorks.Component2, ci As Integer
+    Dim r1 As String, r2 As String, r3 As String, pcol As String, nBin As Long, nMateOK As Long
+    colX(1) = -0.232: colX(2) = -0.116: colX(3) = 0: colX(4) = 0.116: colX(5) = 0.232
+    For tn = 1 To 7
+        If trayName(tn) <> "" Then
+            Set sh = AddFixed(aa, ad, WORKDIR & "26_Shelf_Slides_5Bins.SLDPRT", 0, trayY(tn), 0.025, True)
+            If sh Is Nothing Then
+                LogLine "ADD_SHELF;T" & tn & ";FAIL"
+            Else
+                LogLine "ADD_SHELF;T" & tn & ";" & sh.Name2 & ";" & XfStr(sh)
+                For ci = 1 To 5
+                    Set bn = AddFixed(aa, ad, WORKDIR & "24_Bin_Drawer.SLDPRT", colX(ci), trayY(tn), 0.025, False)
+                    If bn Is Nothing Then
+                        LogLine "ADD_BIN;T" & tn & ";ID" & ci & ";FAIL"
+                    Else
+                        nBin = nBin + 1
+                        If ci = 3 Then pcol = "Right Plane" Else pcol = "P_COL" & ci
+                        r1 = Mate2Planes(ad, aa, "Right Plane@" & bn.Name2 & "@" & at, pcol & "@" & sh.Name2 & "@" & at, swMateCOINCIDENT, 0, 0, 0)
+                        r2 = Mate2Planes(ad, aa, "Top Plane@" & bn.Name2 & "@" & at, "Top Plane@" & sh.Name2 & "@" & at, swMateCOINCIDENT, 0, 0, 0)
+                        r3 = Mate2Planes(ad, aa, "Front Plane@" & bn.Name2 & "@" & at, "STOP@" & sh.Name2 & "@" & at, swMateDISTANCE, 1#, 1# + TRAVEL, 1#)
+                        If r1 = "OK" Then nMateOK = nMateOK + 1
+                        If r2 = "OK" Then nMateOK = nMateOK + 1
+                        If r3 = "OK" Then nMateOK = nMateOK + 1
+                        LogLine "BIN;T" & tn & ";ID" & ci & ";" & bn.Name2 & ";mates=" & r1 & "," & r2 & "," & r3 & ";xf=" & XfStr(bn)
+                    End If
+                Next ci
+            End If
+        End If
+    Next tn
+    LogLine "BINS_ADDED=" & nBin & " MATES_OK=" & nMateOK & " (want 35 / 105)"
+
+    ' --- 3. rebuild, verify bin positions, save
+    ad.ForceRebuild3 False
+    comps = aa.GetComponents(True)
+    Dim nBad As Long
+    For i = 0 To UBound(comps)
+        Set c = comps(i)
+        If InStr(c.Name2, "24_Bin_Drawer") = 1 Or InStr(c.Name2, "SubAsm_Tray") = 1 Or InStr(c.Name2, "26_Shelf") = 1 Or InStr(c.Name2, "14_Monitor_Arm") = 1 Then
+            t = c.Transform2.ArrayData
+            If InStr(c.Name2, "14_Monitor_Arm") = 0 And Abs(t(11) - 0.025) > 0.0001 Then nBad = nBad + 1: LogLine "BAD_POS;" & c.Name2 & ";" & XfStr(c)
+            LogLine "FINAL;" & c.Name2 & ";" & XfStr(c)
+        End If
+    Next i
+    LogLine "BAD_POSITIONS=" & nBad
+    ad.ShowNamedView2 "*Isometric", 7
+    ad.ViewZoomtofit2
+    Dim okSave As Boolean
+    okSave = ad.Save3(swSaveAsOptions_Silent, e, w)
+    LogLine "ASM_SAVE=" & okSave & " errors=" & e & " warnings=" & w
+    LogLine "BUILD_DONE"
+    Close #fLog
 End Sub
