@@ -338,8 +338,8 @@ End Sub
 '        24_Bin_Drawer         (bin + front panel + handle + inner slides)
 '                                                          -> 35x, slide 0..280 mm
 '        27_Fasteners_Fixed    (all bolts of fixed parts, assembly frame) -> 1x
-'   2. trays (shelves): their 3 old mates are SUPPRESSED (not deleted),
-'      tray at Y605 is closed (Z 195.96 -> 25), every tray is FIXED
+'   2. trays (shelves): old LimitDistance mates SUPPRESSED (not deleted) and
+'      replaced by Distance 25 mm (tray at Y605 closes 195.96 -> 25)
 '   3. monitor arm moved down ARM_DY (VESA plate centre = AIO VESA centre)
 '   4. each bin: Right Plane = shelf P_COLn, Top Plane = shelf Top Plane,
 '      Front Plane to shelf STOP = limit distance 1000..1280 mm
@@ -506,7 +506,9 @@ End Function
 Private Function MakeXf(ByVal x As Double, ByVal y As Double, ByVal z As Double) As SldWorks.MathTransform
     Dim d(15) As Double
     d(0) = 1: d(4) = 1: d(8) = 1: d(9) = x: d(10) = y: d(11) = z: d(12) = 1
-    Set MakeXf = swApp.GetMathUtility.CreateTransform(d)
+    Dim mu As SldWorks.MathUtility
+    Set mu = swApp.GetMathUtility
+    Set MakeXf = mu.CreateTransform(d)
 End Function
 
 Private Function AddFixed(aa As SldWorks.AssemblyDoc, ad As SldWorks.ModelDoc2, ByVal path As String, _
@@ -514,6 +516,7 @@ Private Function AddFixed(aa As SldWorks.AssemblyDoc, ad As SldWorks.ModelDoc2, 
     Dim c As SldWorks.Component2
     Set c = aa.AddComponent5(path, swAddComponentConfigOptions_CurrentSelectedConfig, "", False, "", x, y, z)
     If c Is Nothing Then Set AddFixed = Nothing: Exit Function
+    LogLine "STEP;added;" & c.Name2
     Dim xfA As SldWorks.MathTransform
     Set xfA = MakeXf(x, y, z)
     c.Transform2 = xfA
@@ -601,7 +604,7 @@ Sub BUILD_v9()
                     Next k
                 End If
                 On Error GoTo EH
-                If hit Then
+                If hit And sf.GetTypeName2 = "MateLimitDistanceDim" Then
                     If sf.Select2(True, 0) Then nSup = nSup + 1: LogLine "SUPPRESS_MATE;" & sf.Name
                 End If
                 Set sf = sf.GetNextSubFeature
@@ -615,7 +618,7 @@ Sub BUILD_v9()
     stage = "tray_fix": LogLine "STAGE;tray_fix"
     ad.EditRebuild3
     LogLine "REBUILT_AFTER_SUPPRESS"
-    Dim xfT As SldWorks.MathTransform, tnm As String, ti As Integer
+    Dim xfT As SldWorks.MathTransform, tnm As String, ti As Integer, r1 As String
     For ti = 1 To 7
         tnm = "SubAsm_Tray_With_5Locks-" & ti
         stage = "tray_get " & tnm: LogLine "STEP;get;" & tnm
@@ -629,16 +632,11 @@ Sub BUILD_v9()
             tn = CInt((0.921 - t(10)) / 0.079) + 1
             LogLine "STEP;tn=" & tn & ";y=" & MM(t(10)) & ";z=" & MM(t(11))
             If tn >= 1 And tn <= 7 Then
-                stage = "tray_move " & tnm: LogLine "STEP;move;" & tnm
-                Set xfT = MakeXf(t(9), t(10), 0.025)
-                c.Transform2 = xfT
-                stage = "tray_fix " & tnm: LogLine "STEP;fix;" & tnm
-                ad.ClearSelection2 True
-                c.Select4 False, Nothing, False
-                aa.FixComponent
-                ad.ClearSelection2 True
+                stage = "tray_mate " & tnm: LogLine "STEP;mate25;" & tnm
+                r1 = Mate2Planes(ad, aa, "Front Plane@" & tnm & "@" & at, "Front Plane@01_Cart_Body_BAILIDA-1@" & at, swMateDISTANCE, 0.025, 0, 0)
+                ad.EditRebuild3
                 trayName(tn) = tnm: trayY(tn) = t(10): nT = nT + 1
-                LogLine "TRAY;T" & tn & ";" & tnm & ";fixed=" & c.IsFixed & ";xf=" & XfStr(c)
+                LogLine "TRAY;T" & tn & ";" & tnm & ";mate=" & r1 & ";xf=" & XfStr(c)
             End If
         End If
     Next ti
@@ -656,8 +654,10 @@ Sub BUILD_v9()
             ad.ClearSelection2 True
             c.Select4 False, Nothing, False
             aa.UnfixComponent
+            LogLine "STEP;arm_unfixed"
             Set xfT = MakeXf(t(9), t(10) + ARM_DY, t(11))
             c.Transform2 = xfT
+            LogLine "STEP;arm_moved"
             ad.ClearSelection2 True
             c.Select4 False, Nothing, False
             aa.FixComponent
@@ -673,7 +673,7 @@ Sub BUILD_v9()
     ' --- 2d. shelves
     stage = "shelves_bins": LogLine "STAGE;shelves_bins"
     Dim colX(5) As Double, sh As SldWorks.Component2, bn As SldWorks.Component2, ci As Integer
-    Dim r1 As String, r2 As String, r3 As String, pcol As String, nBin As Long, nMateOK As Long
+    Dim r2 As String, r3 As String, pcol As String, nBin As Long, nMateOK As Long
     colX(1) = -0.232: colX(2) = -0.116: colX(3) = 0: colX(4) = 0.116: colX(5) = 0.232
     For tn = 1 To 7
         If trayName(tn) <> "" Then
