@@ -1,7 +1,7 @@
 Attribute VB_Name = "EMB3741_Wiring_v8"
 Option Explicit
 ' =====================================================================
-' EMB3741 Wiring v8  -  SolidWorks 2025 VBA macro (ASCII only)
+' EMB3741 Wiring v8b -  SolidWorks 2025 VBA macro (ASCII only) - paths from v7 positions
 '   Sub CHECK_v8 : read-only. Writes CHECK_report_v8.txt (component boxes,
 '                  harness feature list, sweep/extrude API self-test).
 '   Sub BUILD_v8 : edits 19_Wire_Harness_Routing.SLDPRT in WORKDIR (a COPY):
@@ -135,12 +135,17 @@ Private Function MakeBox(doc As SldWorks.ModelDoc2, ByVal id As String, lo() As 
 End Function
 
 Private Function LastBodyBox(doc As SldWorks.ModelDoc2) As String
-    Dim pd As SldWorks.PartDoc, bodies As Variant, bx As Variant, k As Integer, s As String
+    ' returns the boxes of ALL solid bodies: [body1] ... [bodyN]
+    Dim pd As SldWorks.PartDoc, bodies As Variant, bx As Variant, k As Integer, i As Long, s As String
     Set pd = doc
     bodies = pd.GetBodies2(swSolidBody, False)
     If Not IsArray(bodies) Then LastBodyBox = "none": Exit Function
-    bx = bodies(UBound(bodies)).GetBodyBox
-    For k = 0 To 5: s = s & MM(CDbl(bx(k))) & ";": Next k
+    For i = 0 To UBound(bodies)
+        bx = bodies(i).GetBodyBox
+        s = s & "["
+        For k = 0 To 5: s = s & MM(CDbl(bx(k))) & IIf(k < 5, ";", ""): Next k
+        s = s & "] "
+    Next i
     LastBodyBox = s
 End Function
 
@@ -222,7 +227,7 @@ Sub CHECK_v8()
         Dim lo(2) As Double, hi(2) As Double
         lo(0) = 0.01: lo(1) = 0.02: lo(2) = 0.03: hi(0) = 0.04: hi(1) = 0.05: hi(2) = 0.07
         res = MakeBox(tp, "TEST_BOX", lo, hi, 250, 204, 21)
-        LogLine "TEST_BOX=" & res & " bodybox=" & LastBodyBox(tp) & " (expect 10;20;30;40;50;70)"
+        LogLine "TEST_BOX=" & res & " allbodies=" & LastBodyBox(tp) & " (box body must be 10;20;30;40;50;70)"
         swApp.CloseDoc tp.GetTitle
     End If
     LogLine "CHECK_DONE"
@@ -249,7 +254,7 @@ Sub BUILD_v8()
     Do While Not f Is Nothing
         tn = f.GetTypeName2
         Select Case tn
-            Case "3DProfileFeature", "ProfileFeature", "Sweep", "Extrusion", "Boss", "BossThin", "Revolution", _
+            Case "3DProfileFeature", "ProfileFeature", "Sweep", "ICE", "Extrusion", "Boss", "BossThin", "Revolution", _
                  "Fillet", "Chamfer", "Cut", "LPattern", "CirPattern", "MirrorPattern", "Imported", "BaseBody", "Thicken", "Loft"
                 If f.Select2(True, 0) Then nSup = nSup + 1
         End Select
