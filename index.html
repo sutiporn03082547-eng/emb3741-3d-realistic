@@ -21,14 +21,16 @@
   <header class="app-header">
     <div class="header-row">
       <div>
-        <div class="title-badge"><span class="dot"></span>SolidWorks v4 Spec · Photorealistic PBR 3D</div>
-        <h1>รถเข็นยา EMB3741 ชุดไฟ EcoFlow 12V (v4)</h1>
+        <div class="title-badge"><span class="dot"></span>แบบล่าสุด 17 ธ.ค. 2569 · SolidWorks v8 · Photorealistic PBR 3D</div>
+        <h1>รถเข็นยา EMB3741 ชุดไฟ EcoFlow 12V (v5)</h1>
         <p class="sub">
-          โมเดล 3D และผังไฟตรงตามแบบ <b>SolidWorks v4</b>: คอม AIO 15.6" (RS-485 ในตัว) บนเสา BAILIDA SXP · สแกนเนอร์ Honeywell 1470g ·
-          EcoFlow RIVER 3 Plus + Delta EADP-120GRA · บอร์ด Waveshare ×5 บนราง DIN 3 แถวช่องล่าง + กล่องฟิวส์ WP-665A2 (GND+LED) + พัดลม Sunon 80 mm
+          โมเดล 3D และผังไฟตามแบบล่าสุด: ลิ้นชักแยก 5 ใบต่อชั้น (ID1–ID5) เปิดได้ทีละใบ · คอม AIO I156-PIF (N100 8GB, RS-485 ในตัว) บนเสา BAILIDA SXP ·
+          สแกนเนอร์ Honeywell 1470g · EcoFlow RIVER 3 Plus + Delta EADP-120GRA · บอร์ด Waveshare ×5 บนราง DIN 3 แถว + กล่องฟิวส์ WP-665A2 + พัดลม Sunon 80 mm ·
+          รวมอุปกรณ์ <b>฿68,601</b> · ทั้งคันรวมโครงรถ <b>~฿123,601</b> (ราคาปกติรวม VAT 7%)
         </p>
         <div class="spec-pills">
-          <span class="spec-pill">🖥️ AIO 15.6" (RS-485 ในตัว) + เสา SXP</span>
+          <span class="spec-pill">🗄️ ลิ้นชักแยก 35 ใบ (ID1–5 ทุกชั้น) รางสไลด์คู่ของตัวเอง</span>
+          <span class="spec-pill">🖥️ AIO I156-PIF N100 + เสา SXP (VESA 100×100)</span>
           <span class="spec-pill">🔋 EcoFlow RIVER 3 Plus + Delta EADP-120GRA</span>
           <span class="spec-pill">🔌 5× Waveshare (DIN 3 แถว) + WP-665A2 (12CH LED)</span>
           <span class="spec-pill">🌀 พัดลม Sunon 80 mm · ตัด C14/สวิตช์แดงออก</span>
@@ -52,7 +54,7 @@
       <div class="stage-col">
         <div class="stage" id="stage">
           <div class="stage-top-hud">
-            <div class="hud-pill" id="hud-tip">💡 คลิกที่ลิ้นชักเพื่อดึงเข้า-ออก · คลิกอุปกรณ์เพื่อดูรูปจริงและสเปก</div>
+            <div class="hud-pill" id="hud-tip">💡 คลิกลิ้นชักเพื่อเปิดทีละใบ (ID1–5 แยกกัน) · คลิกอุปกรณ์เพื่อดูรูปจริงและสเปก</div>
             <div class="hud-actions">
               <button class="hud-toggle-btn" id="btn-hud-lbl" aria-pressed="false" title="เปิด/ปิดป้ายชื่ออุปกรณ์บนโมเดล 3D">🏷️ แสดงป้ายชื่ออุปกรณ์</button>
               <div class="hud-lighting" aria-label="แสงสตูดิโอ">
@@ -93,7 +95,7 @@
         <div class="box">
           <h3>ควบคุมตัวรถ & แหล่งจ่าย 12V</h3>
           <label class="chk"><input type="checkbox" id="chk-xray" /> ตัวรถโปร่งใส (X-Ray เห็นข้างใน)</label>
-          <label class="chk"><input type="checkbox" id="chk-d18" /> ดึงถาดช่อง 18 ออก</label>
+          <label class="chk"><input type="checkbox" id="chk-d18" /> เปิดลิ้นชักช่อง 18 (เปิดแยกใบเดียว)</label>
           <label class="chk"><input type="checkbox" id="chk-door" /> เปิดฝาล่าง (เซอร์วิส)</label>
           <label class="chk"><input type="checkbox" id="chk-back" /> ถอดแผงหลัง (ดูบอร์ด/กลอน)</label>
           <label class="chk"><input type="checkbox" id="chk-lbl" /> แสดงป้ายชื่ออุปกรณ์</label>
@@ -114,7 +116,7 @@
           <label class="chk"><input type="checkbox" data-w="gnd" checked /> <i class="sw" style="background:#334155"></i> GND (สายลบ)</label>
           <label class="chk"><input type="checkbox" data-w="ac" checked /> <i class="sw" style="background:#94a3b8"></i> AC 220V (AIO + Delta)</label>
           <label class="chk"><input type="checkbox" data-w="rs485" checked /> <i class="sw" style="background:#a855f7"></i> RS-485 (จาก AIO → B1–B5)</label>
-          <label class="chk"><input type="checkbox" data-w="sensor" checked /> <i class="sw" style="background:#10b981"></i> เซนเซอร์กลอน / E-Stop → DI</label>
+          <label class="chk"><input type="checkbox" data-w="sensor" checked /> <i class="sw" style="background:#10b981"></i> เซนเซอร์กลอน → DI</label>
           <label class="chk"><input type="checkbox" data-w="hdmi" checked /> <i class="sw" style="background:#3b82f6"></i> USB สแกนเนอร์ → AIO</label>
         </div>
 
@@ -122,8 +124,8 @@
           <h3>อุปกรณ์ภายในรถ (คลิกเพื่อซูมดู)</h3>
           <ul class="parts" id="parts-list"></ul>
           <p class="note">
-            ตรงตาม SolidWorks v4: WP-665A2 (GND+LED ในตัว ฿500) · Sunon 80mm (฿188) · Delta EADP-120GRA หลัง EcoFlow ·
-            Waveshare ×5 บนราง DIN 3 แถว + Wire Duct 25×25 ×2 · ฝาหลังเหลือรูยางกันบาดคล้องขอแขวนสาย + ช่องพัดลม 80mm (ตัด C14 และสวิตช์แดงออก)
+            แบบล่าสุด: ลิ้นชักแยก 5 ใบ/ชั้น รางสไลด์คู่ต่อใบ กลอนล็อกใบของตัวเอง · มีจุดยึดและน็อตที่จอ (VESA/หน้าแปลน/แคลมป์เสา), สแกนเนอร์, Delta, EcoFlow, ราง DIN, กล่องฟิวส์, พัดลม, กลอน, รางสไลด์ ·
+            WP-665A2 (GND+LED ในตัว ฿700) · Sunon 80mm (฿188) · Delta EADP-120GRA หลัง EcoFlow เว้นช่องลม ~50 mm · ฝาหลังรูยางกันบาด + ขอแขวนสาย + ช่องพัดลม 80mm
           </p>
         </div>
       </aside>
@@ -137,8 +139,8 @@
   <section id="vdetail" class="view"></section>
 
   <script type="module">
-    import { EMB3741Viewer, COMPONENTS_META } from './js/cart3d.js?v=4.8';
-    import { renderPhotoWiringTab, renderDetailTab } from './js/diagrams.js?v=4.7';
+    import { EMB3741Viewer, COMPONENTS_META } from './js/cart3d.js?v=5.0';
+    import { renderPhotoWiringTab, renderDetailTab } from './js/diagrams.js?v=5.0';
 
     const stageEl = document.getElementById('stage');
     const labelsEl = document.getElementById('labels');

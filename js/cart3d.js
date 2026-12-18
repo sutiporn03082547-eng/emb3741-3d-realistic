@@ -9,9 +9,8 @@ import {
   makeEcoFlowScreenTexture,
   makeRelayFaceplateTexture,
   makePerforatedMetalTexture,
-  makeEStopTexture,
   makeStudioFloorTexture,
-} from './textures.js?v=4.4';
+} from './textures.js?v=5.0';
 
 /**
  * 1:1 Exact Millimeter Coordinate System (Machan EMB3741 + SolidWorks v4):
@@ -41,9 +40,9 @@ const RELAY_SLOTS = [
 export const COMPONENTS_META = [
   {
     id: 'aio',
-    name: 'คอม AIO 15.6" (เกรดโรงงาน มี RS-485 ในตัว)',
-    dim: '398 × 242 × 52 mm · VESA 100×100 · RS-485 ในตัว · Fanless IP65',
-    desc: 'คอม All-in-One เกรดโรงงาน ติดเสาจอ BAILIDA SXP ยึดขอบหลัง มีพอร์ต RS-485 + Wi-Fi คู่ในตัว (ตัด Mini PC และ USB-RS485 ออก)',
+    name: 'คอม AIO 15.6" iDEETECH I156-PIF (Intel N100)',
+    dim: '390 × 247.6 × 68 mm · N100 / RAM 8GB / SSD 128GB · IP65 · RS-485 ×2 · ฿34,133 (The Best Plus)',
+    desc: 'ติดเสาจอ BAILIDA SXP: จอยึดแผ่น VESA 100×100 ด้วยน็อต 4 ตัว, แขนจอยึดหน้าแปลนเสา 4 ตัว, แคลมป์เสายึดแผงหลังรถ 4 ตัว · RS-485 ในตัวต่อบอร์ด ID1→ID5 · ไฟเลี้ยงจากอะแดปเตอร์ AC เสียบ EcoFlow',
     img: 'img/monitor.jpg',
     camPos: [0.58, 1.44, 0.94],
     target: posMM(0, 1345, 110),
@@ -53,8 +52,8 @@ export const COMPONENTS_META = [
   {
     id: 'scanner',
     name: 'Honeywell Voyager XP 1470g + ขาตั้ง',
-    dim: '169 × 62 × 82 mm · ฿3,410–3,490 (Advice) · มุมขวาบนท็อปรถ',
-    desc: 'สแกนเนอร์บาร์โค้ด 2D เกรดโรงพยาบาล พร้อมขาตั้งคอห่าน ร้อยสาย USB เข้าเสา SXP ต่อตรงกับคอม AIO 15.6"',
+    dim: '169 × 62 × 82 mm · ฿3,490 (Advice) · มุมขวาบนท็อปรถ',
+    desc: 'สแกนเนอร์บาร์โค้ด 2D พร้อมขาตั้ง ฐานขาตั้งยึดแผ่นรองบนท็อปรถด้วยน็อต 4 ตัว ร้อยสาย USB เข้าเสา SXP ต่อตรงกับคอม AIO 15.6"',
     img: null,
     icon: '🔫',
     camPos: [0.68, 1.38, 0.56],
@@ -65,8 +64,8 @@ export const COMPONENTS_META = [
   {
     id: 'ecoflow',
     name: 'EcoFlow RIVER 3 Plus',
-    dim: '234 × 147 × 231 mm · 286Wh LiFePO4 · UPS <10ms · 4.7 kg (฿9,990–10,990)',
-    desc: 'ชาร์จ 0→100% ใน 60 นาที เสียง <30dB วางช่องล่างขวา (X:+55..+289) หันหน้าจอ OLED ออกฝาหน้า พร้อมสายรัดกันเลื่อน 2 เส้น',
+    dim: '234 × 232 × 146 mm · 286Wh LiFePO4 · UPS <10ms · 4.7 kg · ฿10,990 (Advice A0179874)',
+    desc: 'ชาร์จ 0→100% ใน 60 นาที วางช่องล่างขวาบนแท่นล็อกสแตนเลส (ยึดพื้นรถน็อต M5 ×4) หันหน้าจอออกฝาหน้า พร้อมสายรัดกันเลื่อน 2 เส้น',
     img: 'img/ecoflow.jpg',
     camPos: [0.48, 0.44, 0.88],
     target: posMM(172, 265, 290),
@@ -76,8 +75,8 @@ export const COMPONENTS_META = [
   {
     id: 'psu12v',
     name: 'Delta EADP-120GRA (12V 10A)',
-    dim: '155 × 40 × 70 mm · ~฿1,100–1,300 (สำรอง Mean Well EDR-120-12)',
-    desc: 'อะแดปเตอร์ 12V 10A วางด้านหลัง EcoFlow (เว้นช่องลม 64 mm) แปลงไฟ AC จาก EcoFlow เป็น 12V จ่ายเข้ากล่องฟิวส์ WP-665A2',
+    dim: '155 × 40 × 70 mm · ฿1,200 (Beelieve) · สำรอง Mean Well EDR-120-12 ~฿950',
+    desc: 'อะแดปเตอร์ 12V 10A วางด้านหลัง EcoFlow (เว้นช่องลม ~50 mm) ในประกับ U-cradle ยึดพื้นน็อต M4 ×4 แปลงไฟ AC จาก EcoFlow เป็น 12V จ่ายเข้ากล่องฟิวส์ WP-665A2',
     img: null,
     icon: '⚡',
     camPos: [0.42, 0.44, -0.78],
@@ -89,7 +88,7 @@ export const COMPONENTS_META = [
     id: 'relays',
     name: 'Waveshare Relay (D) ×5 (ราง DIN 3 แถว)',
     dim: '90 × 175 × 40 mm ×5 · ฿9,925 · Standby ~2W (เทียบ PLC 50W)',
-    desc: 'วางช่องล่างซ้ายบนราง DIN 3 แถวหน้า-หลัง (X:-245, -135, -25) คั่นด้วยราง Wire Duct 25×25 mm ×2 เส้น รับ RS-485 ตรงจาก AIO',
+    desc: 'วางช่องล่างซ้ายบนราง DIN 3 แถว (ยึดพื้นด้วยน็อต) คั่นด้วยราง Wire Duct 25×25 mm ×2 เส้น · RS-485 ต่อเรียง ID1→ID2→ID3→ID4→ID5 · กลอน 1–7 = B1, 8–14 = B2, 15–21 = B3, 22–28 = B4, 29–35 = B5',
     img: 'img/relay.jpg',
     camPos: [-0.46, 0.56, 0.80],
     target: posMM(-140, 218, 210),
@@ -99,8 +98,8 @@ export const COMPONENTS_META = [
   {
     id: 'fusebox',
     name: 'กล่องฟิวส์ 12 ช่อง WP-665A2 (GND+LED)',
-    dim: '85 × 138 × 37 mm · SPE บ้านหม้อ ฿500 โปร · 12–32VDC 100A',
-    desc: 'วางราง 3 ด้านหลังบอร์ด B3 มีบัส GND ทองเหลืองในตัว + LED แจ้งขาด: F1–F5 (1A บอร์ด), F6–F10 (5A กลอน), F11 (1A พัดลม Sunon)',
+    dim: '85 × 138 × 37 mm · ฿700 ราคาปกติ (SPE บ้านหม้อ) · 12–32VDC 100A',
+    desc: 'วางราง 3 ด้านหลังบอร์ด B3 มีบัส GND ทองเหลืองในตัว + LED แจ้งขาด: F1–F5 (2A บอร์ด), F6–F10 (5A กลอน), F11 (1A พัดลม Sunon), F12 สำรอง',
     img: null,
     icon: '🧰',
     camPos: [-0.14, 0.46, -0.76],
@@ -134,26 +133,14 @@ export const COMPONENTS_META = [
   },
   {
     id: 'locks',
-    name: 'กลอนไฟฟ้า 12V 4 สาย ×35 ตัว',
-    dim: '73.5 × 58 × 13.5 mm · หลังถาดลึก 410 mm (เหลือช่องหลังถาดจริง ~35 mm)',
-    desc: 'ติดบนแท่นหลังถาดทุกชั้น (5 ตัว/ชั้น × 7 ชั้น) แยกมัดหุ้ม Spiral Wrap + ปลั๊ก Quick-Disconnect 7 ชุด ถอดถาดซ่อมได้ทีละชั้น',
+    name: 'กลอนเหล็ก XG-07A/C 12V 4 สาย ×35 ตัว',
+    dim: '73.5 × 58 × 13.5 mm · ฿6,475 (฿185×35 เอส. สมาร์ทเทค)',
+    desc: 'ลิ้นชักแยก 5 ใบต่อชั้น (ID1–ID5) แต่ละใบมีรางสไลด์คู่ของตัวเอง กลอนแต่ละตัวยึดแท่นหลังชั้นด้วยน็อต 2 ตัว ล็อกขอสไตรค์ของลิ้นชักตัวเองเท่านั้น · สาย แดง→NO, ดำ→GND รวม, ขาว→DI, น้ำเงิน→DGND รวม · ปลั๊ก 12-Pin 1 ชุด/ชั้น',
     img: 'img/lock.jpg',
     camPos: [-0.46, 0.88, -1.04],
     target: posMM(-118, 708, 65),
     labelPos: posMM(-118, 965, 65),
     group: 'power',
-  },
-  {
-    id: 'estop',
-    name: 'ปุ่มฉุกเฉิน E-Stop (ของเดิม)',
-    dim: 'Ø34 บนแผ่นเหลือง 50×50 · มุมขวาบนฝาเซอร์วิสล่าง',
-    desc: 'เดินสาย 2 เส้นลงช่องล่างเข้าขั้ว DI8 + DGND ของบอร์ด B1 (เขียนฟังก์ชันรองรับไว้และปิดใช้งานเริ่มต้น)',
-    img: null,
-    icon: '🛑',
-    camPos: [0.50, 0.44, 0.84],
-    target: posMM(264, 375, 454),
-    labelPos: posMM(264, 425, 454),
-    group: 'cart',
   },
 ];
 
@@ -357,9 +344,27 @@ export class EMB3741Viewer {
         transparent: true,
         opacity: 0.38,
       }),
-      yellowEstop: new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.32, metalness: 0.06 }),
       blueMount: new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.4, metalness: 0.08 }),
     };
+  }
+
+  /**
+   * Hex bolt / screw heads as one InstancedMesh (positions in parent-local meters, axis = bolt direction)
+   */
+  _addBoltHeads(parent, positions, axis = 'y', rMM = 3.5, hMM = 2.5, mat = null) {
+    if (!positions.length) return null;
+    const geo = new THREE.CylinderGeometry(mm(rMM), mm(rMM), mm(hMM), 6);
+    if (axis === 'x') geo.rotateZ(Math.PI / 2);
+    if (axis === 'z') geo.rotateX(Math.PI / 2);
+    const inst = new THREE.InstancedMesh(geo, mat || this.mat.chrome, positions.length);
+    const m4 = new THREE.Matrix4();
+    positions.forEach((p, i) => {
+      m4.makeTranslation(p[0], p[1], p[2]);
+      inst.setMatrixAt(i, m4);
+    });
+    inst.instanceMatrix.needsUpdate = true;
+    parent.add(inst);
+    return inst;
   }
 
   _registerPickable(obj, compId) {
@@ -525,18 +530,52 @@ export class EMB3741Viewer {
     const dh = mm(70);
     const dd = mm(325);
 
-    // Real telescopic ball-bearing drawer slides on Left & Right of all 7 tray rows + rear lock decks (Z = 22..112 mm)
+    // v5: Each row = FIXED SHELF (bolted to cabinet frame) + 5 INDEPENDENT BIN DRAWERS (ID1–ID5)
+    // Every bin has its OWN pair of mini ball-bearing slides + its OWN rear strike -> each lock locks only its own bin
+    const shelfMat = this.mat.galvanizedSteel;
+    const DIV_X = [-295, -177, -59, 59, 177, 295]; // 1.5 mm vertical dividers between bins (pitch 118 mm)
+    const shelfBolts = [];
+    const slideFixScrews = [];
     for (let r = 0; r < 7; r++) {
-      for (const sx of [-297, 297]) {
-        const slideRail = new THREE.Mesh(new THREE.BoxGeometry(mm(10), mm(36), mm(390)), this.mat.brushedSteel);
-        slideRail.position.set(...posMM(sx, ROW_Y[r], 225));
-        this.cartRoot.add(slideRail);
+      const y0 = ROW_Y[r];
+      // Fixed shelf floor plate (594 × 2 × 318 mm, Z = 110..428)
+      const shelf = new THREE.Mesh(new THREE.BoxGeometry(mm(594), mm(2), mm(318)), shelfMat);
+      shelf.position.set(...posMM(0, y0 - 37, 269));
+      shelf.receiveShadow = true;
+      this.cartRoot.add(shelf);
+      // Vertical dividers / slide carriers between bins
+      for (const dx of DIV_X) {
+        const outer = Math.abs(dx) > 290;
+        const div = new THREE.Mesh(new THREE.BoxGeometry(mm(outer ? 3 : 1.5), mm(66), mm(318)), shelfMat);
+        div.position.set(...posMM(dx + (outer ? Math.sign(dx) * 1.5 : 0), y0 - 3, 269));
+        this.cartRoot.add(div);
       }
-      // Horizontal rear lock mounting deck (595 × 4 × 90 mm) behind each tray row
+      // L-brackets: shelf side plates -> cabinet frame (2 per side) with bolts both ends
+      for (const sgn of [-1, 1]) {
+        for (const bz of [70, 400]) {
+          const br = new THREE.Mesh(new THREE.BoxGeometry(mm(88), mm(3), mm(20)), shelfMat);
+          br.position.set(...posMM(sgn * 342, y0 - 37, bz));
+          this.cartRoot.add(br);
+          shelfBolts.push(posMM(sgn * 312, y0 - 35, bz), posMM(sgn * 376, y0 - 35, bz));
+        }
+      }
+      // Horizontal rear lock mounting deck (595 × 4 × 90 mm) behind each row (fixed)
       const lockDeck = new THREE.Mesh(new THREE.BoxGeometry(mm(595), mm(4), mm(90)), this.mat.absWhite);
-      lockDeck.position.set(...posMM(0, ROW_Y[r] - 34, 67));
+      lockDeck.position.set(...posMM(0, y0 - 34, 67));
       this.cartRoot.add(lockDeck);
+      // Fixed slide members (2 per bin) on divider faces + 3 screws each
+      for (let c = 0; c < 5; c++) {
+        for (const sgn of [-1, 1]) {
+          const sx = COL_X[c] + sgn * 57.5;
+          const fixed = new THREE.Mesh(new THREE.BoxGeometry(mm(2), mm(17), mm(300)), this.mat.brushedSteel);
+          fixed.position.set(...posMM(sx, y0 - 12, 272));
+          this.cartRoot.add(fixed);
+          for (const sz of [150, 272, 394]) slideFixScrews.push(posMM(sx - sgn * 1.2, y0 - 12, sz));
+        }
+      }
     }
+    this._addBoltHeads(this.cartRoot, shelfBolts, 'y', 3.5, 2.2);
+    this._addBoltHeads(this.cartRoot, slideFixScrews, 'x', 2.6, 1.6);
 
     for (let r = 0; r < 7; r++) {
       for (let c = 0; c < 5; c++) {
@@ -569,15 +608,31 @@ export class EMB3741Viewer {
         labelPlane.userData.drawerNum = num;
         dGroup.add(labelPlane);
 
-        // Full 325 mm deep translucent medication bin body + internal divider
+        // Full 325 mm deep translucent medication bin body
         const binBody = new THREE.Mesh(new THREE.BoxGeometry(dw - 0.006, dh - 0.008, dd - 0.014), this.mat.drawerBin);
         binBody.position.set(0, -0.002, -(dd - 0.014) / 2 - 0.007);
         binBody.userData.drawerNum = num;
         dGroup.add(binBody);
 
+        // Moving slide members (travel with THIS bin only) + 2 screws each
+        const slideScrews = [];
+        for (const sgn of [-1, 1]) {
+          const mv = new THREE.Mesh(new THREE.BoxGeometry(mm(1.5), mm(12), mm(290)), this.mat.chrome);
+          mv.position.set(sgn * mm(55.6), -mm(12), -mm(160));
+          mv.userData.drawerNum = num;
+          dGroup.add(mv);
+          slideScrews.push([sgn * mm(54.6), -mm(12), -mm(60)], [sgn * mm(54.6), -mm(12), -mm(260)]);
+        }
+        this._addBoltHeads(dGroup, slideScrews, 'x', 2.6, 1.6);
+
+        // Rear strike plate (own lock hook) bolted to bin back with 2 screws
+        const strikePlate = new THREE.Mesh(new THREE.BoxGeometry(mm(40), mm(22), mm(2)), this.mat.brushedSteel);
+        strikePlate.position.set(0, -mm(18), -dd + 0.012);
+        dGroup.add(strikePlate);
         const strikeHook = new THREE.Mesh(new THREE.BoxGeometry(mm(14), mm(16), mm(14)), this.mat.chrome);
-        strikeHook.position.set(0, 0, -dd + 0.004);
+        strikeHook.position.set(0, -mm(18), -dd + 0.004);
         dGroup.add(strikeHook);
+        this._addBoltHeads(dGroup, [[-mm(14), -mm(18), -dd + 0.0105], [mm(14), -mm(18), -dd + 0.0105]], 'z', 2.6, 1.6);
 
         this.cartRoot.add(dGroup);
         this.drawers.push({ num, group: dGroup, baseZ: basePos[2], open: false, currentOffset: 0 });
@@ -614,28 +669,6 @@ export class EMB3741Viewer {
     const doorHandle = new THREE.Mesh(new RoundedBoxGeometry(mm(16), mm(46), mm(12), 2, 0.004), this.mat.chrome);
     doorHandle.position.set(-doorW + 0.032, 0.01, 0.011);
     this.doorPivot.add(doorHandle);
-
-    // E20: E-Stop Button on upper-right corner of the lower service door
-    const estopGroup = new THREE.Group();
-    estopGroup.position.set(mm(-36), mm(68), mm(18));
-    const estopBox = new THREE.Mesh(new RoundedBoxGeometry(mm(50), mm(50), mm(22), 3, 0.005), this.mat.yellowEstop);
-    estopBox.castShadow = true;
-    estopGroup.add(estopBox);
-    const estopCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.017, 0.012, 24), this.mat.rubberDark);
-    estopCollar.rotation.x = Math.PI / 2;
-    estopCollar.position.z = 0.014;
-    estopGroup.add(estopCollar);
-    const estopCap = new THREE.Mesh(new THREE.CylinderGeometry(mm(17), mm(14), mm(14), 28), [
-      this.mat.redBrake,
-      new THREE.MeshStandardMaterial({ map: makeEStopTexture(), roughness: 0.28 }),
-      this.mat.redBrake,
-    ]);
-    estopCap.rotation.x = Math.PI / 2;
-    estopCap.position.z = 0.024;
-    estopCap.castShadow = true;
-    estopGroup.add(estopCap);
-    this.doorPivot.add(estopGroup);
-    this._registerPickable(estopGroup, 'estop');
 
     // 11. REMOVABLE REAR PANEL WITH REAL OPEN 80×80 mm FAN CUTOUT (X=-150, Y=290)
     // Built from 4 precision panels around the fan opening so the spinning Sunon 80mm fan is visible from behind!
@@ -754,9 +787,23 @@ export class EMB3741Viewer {
     arm.position.set(...posMM(0, 1340, 26));
     g.add(arm);
 
-    const vesaPlate = new THREE.Mesh(new RoundedBoxGeometry(mm(105), mm(105), mm(10), 2, 0.003), this.mat.anodizedDark);
-    vesaPlate.position.set(...posMM(0, 1340, 62));
+    const vesaPlate = new THREE.Mesh(new RoundedBoxGeometry(mm(120), mm(120), mm(6), 2, 0.003), this.mat.anodizedDark);
+    vesaPlate.position.set(...posMM(0, 1340, 63));
     g.add(vesaPlate);
+
+    // Mounting points + bolts: VESA 100×100 (4) · arm flange on SXP column (4) · rear SXP clamp to back panel (4)
+    const vesaBolts = [];
+    for (const vx of [-50, 50]) for (const vy of [-50, 50]) vesaBolts.push(posMM(vx, 1340 + vy, 59.5));
+    this._addBoltHeads(g, vesaBolts, 'z', 4, 3);
+    const armFlange = new THREE.Mesh(new RoundedBoxGeometry(mm(74), mm(90), mm(5), 2, 0.002), this.mat.anodizedDark);
+    armFlange.position.set(...posMM(0, 1340, 10.5));
+    g.add(armFlange);
+    const flangeBolts = [];
+    for (const fx of [-27, 27]) for (const fy of [-34, 34]) flangeBolts.push(posMM(fx, 1340 + fy, 14));
+    this._addBoltHeads(g, flangeBolts, 'z', 3.5, 3);
+    const clampBolts = [];
+    for (const cx of [-38, 38]) for (const cy of [-55, 55]) clampBolts.push(posMM(cx, 1025 + cy, -37.5));
+    this._addBoltHeads(g, clampBolts, 'z', 5, 3.5);
 
     // Industrial AIO 15.6" Panel PC — Exact iDEETECH I156-PIF (390 W × 247.6 H × 68 D mm: 20mm IP65 front + 48mm rear finned chassis)
     const aioGroup = new THREE.Group();
@@ -847,9 +894,17 @@ export class EMB3741Viewer {
     const g = new THREE.Group();
     g.position.set(...posMM(290, 1107, 120));
 
+    // Stand base mounting plate bolted to worktop (4 bolts)
+    const scanPlate = new THREE.Mesh(new RoundedBoxGeometry(mm(120), mm(3), mm(120), 2, 0.001), this.mat.brushedSteel);
+    scanPlate.position.y = mm(1.5);
+    g.add(scanPlate);
+    const scanBolts = [];
+    for (const bx of [-50, 50]) for (const bz of [-50, 50]) scanBolts.push([mm(bx), mm(4), mm(bz)]);
+    this._addBoltHeads(g, scanBolts, 'y', 3.5, 2.5);
+
     // Weighted circular stand base (Ø96 mm)
     const base = new THREE.Mesh(new THREE.CylinderGeometry(mm(44), mm(48), mm(14), 28), this.mat.rubberDark);
-    base.position.y = mm(7);
+    base.position.y = mm(10);
     base.castShadow = true;
     g.add(base);
 
@@ -1080,9 +1135,24 @@ export class EMB3741Viewer {
     this.elecRoot.add(eco);
     this._registerPickable(eco, 'ecoflow');
 
-    // Delta EADP-120GRA (exact 155 × 40 × 70 mm) behind EcoFlow (Z = 40..110 mm -> 64 mm cooling gap!)
+    // Delta EADP-120GRA (exact 155 × 40 × 70 mm) behind EcoFlow (Z = 54..124 mm -> ~50 mm cooling gap)
     this.psu12vGroup = new THREE.Group();
-    this.psu12vGroup.position.set(...posMM(172, 209, 75));
+    this.psu12vGroup.position.set(...posMM(172, 209, 89));
+    // 22_Delta_Adapter_Bracket: U-cradle + 4× M4 bolts to floor plate
+    const cradleU = new THREE.Mesh(new THREE.BoxGeometry(mm(164), mm(2), mm(76)), this.mat.brushedSteel);
+    cradleU.position.y = -mm(21);
+    this.psu12vGroup.add(cradleU);
+    for (const ux of [-80, 80]) {
+      const uWall = new THREE.Mesh(new THREE.BoxGeometry(mm(4), mm(28), mm(76)), this.mat.brushedSteel);
+      uWall.position.set(mm(ux), -mm(8), 0);
+      this.psu12vGroup.add(uWall);
+    }
+    for (const fx of [-1, 1]) {
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(mm(14), mm(2), mm(76)), this.mat.brushedSteel);
+      foot.position.set(fx * mm(89), -mm(21), 0);
+      this.psu12vGroup.add(foot);
+    }
+    this._addBoltHeads(this.psu12vGroup, [[-mm(90), -mm(18.5), -mm(26)], [-mm(90), -mm(18.5), mm(26)], [mm(90), -mm(18.5), -mm(26)], [mm(90), mm(-18.5), mm(26)]], 'y', 3.5, 3);
     const deltaBrick = new THREE.Mesh(new RoundedBoxGeometry(mm(155), mm(40), mm(70), 3, 0.005), this.mat.aioBody);
     deltaBrick.castShadow = true;
     this.psu12vGroup.add(deltaBrick);
@@ -1118,6 +1188,11 @@ export class EMB3741Viewer {
       din.position.set(...posMM(rx, 189, 205));
       this.elecRoot.add(din);
     }
+
+    const bayScrews = [];
+    for (const rx of [-245, -135, -25]) for (const sz of [30, 130, 280, 380]) bayScrews.push(posMM(rx, 193.5, sz));
+    for (const wx of [-190, -80]) for (const sz of [20, 390]) bayScrews.push(posMM(wx, 211, sz));
+    this._addBoltHeads(this.elecRoot, bayScrews, 'y', 3.5, 2);
 
     for (const wx of [-190, -80]) {
       const duct = new THREE.Mesh(new RoundedBoxGeometry(mm(25), mm(25), mm(380), 2, 0.002), this.mat.racewayGrey);
@@ -1189,6 +1264,13 @@ export class EMB3741Viewer {
       fuseBox.add(lBot);
     }
 
+    for (const ex of [-1, 1]) {
+      const ear = new THREE.Mesh(new THREE.BoxGeometry(mm(14), mm(3), mm(30)), this.mat.aioBody);
+      ear.position.set(ex * mm(76), -mm(17), 0);
+      fuseBox.add(ear);
+    }
+    this._addBoltHeads(fuseBox, [[-mm(77), -mm(14.5), 0], [mm(77), -mm(14.5), 0]], 'y', 3.5, 2.5);
+
     const fbCover = new THREE.Mesh(new RoundedBoxGeometry(mm(140), mm(15), mm(87), 2, 0.004), this.mat.smokedCover);
     fbCover.position.y = mm(24);
     fuseBox.add(fbCover);
@@ -1238,6 +1320,8 @@ export class EMB3741Viewer {
       bar.position.z = -mm(14);
       fanGroup.add(bar);
     }
+
+    this._addBoltHeads(fanGroup, [[-mm(36), -mm(36), -mm(14)], [mm(36), -mm(36), -mm(14)], [-mm(36), mm(36), -mm(14)], [mm(36), mm(36), -mm(14)]], 'z', 2.6, 2);
 
     this.elecRoot.add(fanGroup);
     this._registerPickable(fanGroup, 'fan80');
@@ -1301,6 +1385,10 @@ export class EMB3741Viewer {
         locksGroup.add(jst);
       }
     }
+    const lockBolts = [];
+    for (let r = 0; r < 7; r++) for (let c = 0; c < 5; c++) for (const bz of [38, 92]) lockBolts.push(posMM(COL_X[c], ROW_Y[r] - 12, bz));
+    this._addBoltHeads(locksGroup, lockBolts, 'y', 3.5, 2.2);
+
     this.elecRoot.add(locksGroup);
     this._registerPickable(locksGroup, 'locks');
   }
@@ -1454,13 +1542,13 @@ export class EMB3741Viewer {
     this._addWireMM('ac', [
       [156, 282, 165],
       [156, 226, 115],
-      [205, 210, 110],
+      [205, 210, 124],
     ], 0x94a3b8, 0.0042, true, 'adp');
 
-    // 2. +12V Red Bus: Delta (172, 209, 75) -> WP-665A2 (-25, 211, 110) -> Ducts (-80, -190) -> B1..B5
+    // 2. +12V Red Bus: Delta (172, 209, 89) -> WP-665A2 (-25, 211, 110) -> Ducts (-80, -190) -> B1..B5
     this._addWireMM('v12', [
-      [96, 210, 75],
-      [42, 210, 75],
+      [96, 210, 89],
+      [42, 210, 89],
       [42, 214, 110],
       [12, 214, 110],
     ], 0xef4444, 0.0044, true, 'adp');
@@ -1534,8 +1622,8 @@ export class EMB3741Viewer {
 
     // 3. GND Black Bus: Delta -> WP-665A2 integrated GND bus -> Boards & Fan
     this._addWireMM('gnd', [
-      [96, 202, 65],
-      [40, 202, 65],
+      [96, 202, 79],
+      [40, 202, 79],
       [40, 214, 145],
       [8, 222, 145],
     ], 0x1e293b, 0.0042, true, 'adp');
@@ -1563,11 +1651,14 @@ export class EMB3741Viewer {
       [-18, 1084, 25],
       [-350, 1084, 25],
       [-350, 214, 25],
-      [-245, 228, 110], // B4
-      [-245, 228, 295], // B1
-      [-135, 228, 295], // B2
-      [-135, 228, 110], // B5
-      [-25, 228, 295],  // B3
+      [-350, 228, 295],
+      [-245, 228, 295], // ID1 (B1)
+      [-135, 228, 295], // ID2 (B2)
+      [-25, 228, 295],  // ID3 (B3)
+      [-25, 228, 200],
+      [-245, 228, 200],
+      [-245, 228, 110], // ID4 (B4)
+      [-135, 228, 110], // ID5 (B5)
     ], 0xa855f7, 0.0036);
 
     // 5. DI Sensor Green Lines (Passive Dry Contact: DIx + Common DGND) per Tray -> Quick-Disconnect -> Waveshare B1..B5
