@@ -528,15 +528,52 @@ Private Function AddFixed(aa As SldWorks.AssemblyDoc, ad As SldWorks.ModelDoc2, 
     Set AddFixed = c
 End Function
 
+' plane of a component by name; standard planes also by order (Front, Top, Right = RefPlane 1,2,3)
+Private Function GetPlane(aa As SldWorks.AssemblyDoc, ByVal compName As String, ByVal pname As String) As SldWorks.Feature
+    Dim c As SldWorks.Component2, f As SldWorks.Feature, n As Integer, want As Integer
+    Set GetPlane = Nothing
+    Set c = aa.GetComponentByName(compName)
+    If c Is Nothing Then Exit Function
+    Set f = c.FeatureByName(pname)
+    If Not f Is Nothing Then Set GetPlane = f: Exit Function
+    If pname = "Front Plane" Then want = 1
+    If pname = "Top Plane" Then want = 2
+    If pname = "Right Plane" Then want = 3
+    If want = 0 Then Exit Function
+    Set f = c.FirstFeature
+    Do While Not f Is Nothing
+        If f.GetTypeName2 = "RefPlane" Then
+            n = n + 1
+            If n = want Then Set GetPlane = f: Exit Function
+        End If
+        Set f = f.GetNextFeature
+    Loop
+End Function
+
+' s1/s2 = "Plane@Component@Assembly"
 Private Function Mate2Planes(ad As SldWorks.ModelDoc2, aa As SldWorks.AssemblyDoc, ByVal s1 As String, ByVal s2 As String, _
                              ByVal mtype As Long, ByVal d As Double, ByVal dmax As Double, ByVal dmin As Double) As String
-    Dim ok As Boolean, er As Long, m As Object
+    Dim ok As Boolean, ok1 As Boolean, ok2 As Boolean, er As Long, m As Object, how As String
+    Dim p1 As Variant, p2 As Variant, f1 As SldWorks.Feature, f2 As SldWorks.Feature
     ad.ClearSelection2 True
     ok = ad.Extension.SelectByID2(s1, "PLANE", 0, 0, 0, False, 1, Nothing, 0)
     ok = ok And ad.Extension.SelectByID2(s2, "PLANE", 0, 0, 0, True, 1, Nothing, 0)
-    If Not ok Then Mate2Planes = "FAIL_SELECT": Exit Function
+    how = "BYNAME"
+    If Not ok Then
+        how = "BYFEATURE"
+        ad.ClearSelection2 True
+        p1 = Split(s1, "@"): p2 = Split(s2, "@")
+        Set f1 = GetPlane(aa, CStr(p1(1)), CStr(p1(0)))
+        Set f2 = GetPlane(aa, CStr(p2(1)), CStr(p2(0)))
+        If f1 Is Nothing Or f2 Is Nothing Then
+            Mate2Planes = "FAIL_NOPLANE(" & (Not f1 Is Nothing) & "," & (Not f2 Is Nothing) & ")": Exit Function
+        End If
+        ok1 = f1.Select2(False, 1)
+        ok2 = f2.Select2(True, 1)
+        If Not (ok1 And ok2) Then Mate2Planes = "FAIL_SELECT(" & ok1 & "," & ok2 & ")": Exit Function
+    End If
     Set m = aa.AddMate5(mtype, swMateAlignALIGNED, False, d, dmax, dmin, 0, 0, 0, 0, 0, False, False, 0, er)
-    If m Is Nothing Or er <> 1 Then Mate2Planes = "FAIL_MATE err=" & er Else Mate2Planes = "OK"
+    If m Is Nothing Or er <> 1 Then Mate2Planes = "FAIL_MATE_" & how & " err=" & er Else Mate2Planes = "OK"
 End Function
 
 Sub BUILD_v9()
@@ -576,6 +613,7 @@ Sub BUILD_v9()
     Set ad = swApp.OpenDoc6(WORKDIR & ASM_FILE, swDocASSEMBLY, swOpenDocOptions_Silent, "", e, w)
     LogLine "OPEN_ASM errors=" & e & " warnings=" & w
     If ad Is Nothing Then LogLine "FATAL": Exit Sub
+    LogLine "ASM_TITLE=" & ad.GetTitle & ";READONLY=" & ad.IsOpenedReadOnly & ";VIEWONLY=" & ad.IsOpenedViewOnly
     swApp.ActivateDoc3 ad.GetTitle, False, swDontRebuildActiveDoc, e
     Set aa = ad
     aa.ResolveAllLightWeightComponents False
@@ -616,6 +654,8 @@ Sub BUILD_v9()
     ad.ClearSelection2 True
     LogLine "TRAY_MATES_SUPPRESSED=" & nSup
     stage = "tray_fix": LogLine "STAGE;tray_fix"
+    swApp.ActivateDoc3 ad.GetTitle, False, swDontRebuildActiveDoc, e
+    LogLine "ACTIVE_DOC=" & swApp.ActiveDoc.GetTitle
     ad.EditRebuild3
     LogLine "REBUILT_AFTER_SUPPRESS"
     Dim xfT As SldWorks.MathTransform, tnm As String, ti As Integer, r1 As String
@@ -672,6 +712,8 @@ Sub BUILD_v9()
 
     ' --- 2d. shelves
     stage = "shelves_bins": LogLine "STAGE;shelves_bins"
+    swApp.ActivateDoc3 ad.GetTitle, False, swDontRebuildActiveDoc, e
+    LogLine "ACTIVE_DOC=" & swApp.ActiveDoc.GetTitle
     Dim colX(5) As Double, sh As SldWorks.Component2, bn As SldWorks.Component2, ci As Integer
     Dim r2 As String, r3 As String, pcol As String, nBin As Long, nMateOK As Long
     colX(1) = -0.232: colX(2) = -0.116: colX(3) = 0: colX(4) = 0.116: colX(5) = 0.232
@@ -724,6 +766,23 @@ Sub BUILD_v9()
     If nErr = 0 Then
         okSave = ad.Save3(swSaveAsOptions_Silent, e, w)
         LogLine "ASM_SAVE=" & okSave & " errors=" & e & " warnings=" & w
+        If Not okSave Then
+            LogLine "ASM_READONLY_NOW=" & ad.IsOpenedReadOnly
+            ' list referenced documents that are open read-only (they block Save3)
+            Dim vd As Variant, md As SldWorks.ModelDoc2, seen As String
+            vd = aa.GetComponents(False)
+            For i = 0 To UBound(vd)
+                Set md = vd(i).GetModelDoc2
+                If Not md Is Nothing Then
+                    If InStr(seen, "|" & md.GetPathName & "|") = 0 Then
+                        seen = seen & "|" & md.GetPathName & "|"
+                        If md.IsOpenedReadOnly Or md.GetSaveFlag Then LogLine "DOC;" & md.GetPathName & ";readonly=" & md.IsOpenedReadOnly & ";dirty=" & md.GetSaveFlag
+                    End If
+                End If
+            Next i
+            okSave = ad.Extension.SaveAs(WORKDIR & ASM_FILE, swSaveAsCurrentVersion, swSaveAsOptions_Silent, Nothing, e, w)
+            LogLine "ASM_SAVEAS_SAMEPATH=" & okSave & " errors=" & e & " warnings=" & w
+        End If
     Else
         LogLine "ASM_NOT_SAVED because ERR_COUNT=" & nErr & " (assembly left open for inspection)"
     End If
