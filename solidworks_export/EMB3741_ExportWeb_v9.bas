@@ -74,6 +74,7 @@ Sub EXPORT_WEB()
 
     ' STL options: binary, millimetres, keep part origin (no move to positive space)
     swApp.SetUserPreferenceToggle swSTLBinaryFormat, True
+    swApp.SetUserPreferenceToggle swSTLComponentsIntoOneFile, True
     swApp.SetUserPreferenceToggle swSTLDontTranslateToPositive, True
     swApp.SetUserPreferenceIntegerValue swExportStlUnits, swMM
     swApp.SetUserPreferenceIntegerValue swSTLQuality, swSTLQuality_Fine
@@ -85,10 +86,12 @@ Sub EXPORT_WEB()
     Set asm = asmDoc
     asm.ResolveAllLightWeightComponents False
 
-    Dim done As Object
+    Dim done As Object, toExp As Object
     Set done = CreateObject("Scripting.Dictionary")
+    Set toExp = CreateObject("Scripting.Dictionary")
     Dim comps As Variant, c As SldWorks.Component2, doc As SldWorks.ModelDoc2, t As Variant
     Dim cfg As String, key As String, stlName As String, okS As Boolean, nExp As Long, nFail As Long, nInst As Long
+    ' --- pass 1: list instances (CSV) and collect unique part+config to export
     comps = asm.GetComponents(False)
     If IsArray(comps) Then
         For i = 0 To UBound(comps)
@@ -104,12 +107,8 @@ Sub EXPORT_WEB()
                 stlName = done(key)
             Else
                 stlName = SafeName(BaseName(c.GetPathName)) & "__" & SafeName(cfg) & ".stl"
-                If Not c.IsSuppressed Then
-                    doc.ShowConfiguration2 cfg
-                    okS = doc.Extension.SaveAs(outDir & "stl\" & stlName, swSaveAsCurrentVersion, swSaveAsOptions_Silent + swSaveAsOptions_Copy, Nothing, e, w)
-                    If okS Then nExp = nExp + 1 Else nFail = nFail + 1: stlName = "FAILED_" & stlName
-                End If
                 done.Add key, stlName
+                If Not c.IsSuppressed Then toExp.Add key, c.GetPathName & "|" & cfg & "|" & stlName
             End If
             s = "C;" & c.Name2 & ";" & stlName & ";" & BaseName(c.GetPathName) & ";" & cfg & ";" & c.IsSuppressed & ";" & c.Visible
             t = c.Transform2.ArrayData
@@ -120,6 +119,37 @@ Sub EXPORT_WEB()
 NextComp:
         Next i
     End If
+
+    ' --- pass 2: open each PART on its own, make it the ACTIVE document, export ONE STL, close it
+    Dim keys As Variant, parts() As String, pd As SldWorks.ModelDoc2, act As SldWorks.ModelDoc2, ae As Long
+    keys = toExp.Keys
+    For i = 0 To toExp.Count - 1
+        parts = Split(toExp(keys(i)), "|")
+        Set pd = swApp.OpenDoc6(parts(0), swDocPART, swOpenDocOptions_Silent, parts(1), e, w)
+        If pd Is Nothing Then
+            Print #fLog, "#EXPORT_FAIL;" & parts(2) & ";cannot open part"
+            nFail = nFail + 1
+        Else
+            Set act = swApp.ActivateDoc3(pd.GetTitle, False, swDontRebuildActiveDoc, ae)
+            Set act = swApp.ActiveDoc
+            If act Is Nothing Then
+                Print #fLog, "#EXPORT_FAIL;" & parts(2) & ";no active doc": nFail = nFail + 1
+            ElseIf act.GetType <> swDocPART Or LCase$(act.GetPathName) <> LCase$(pd.GetPathName) Then
+                Print #fLog, "#EXPORT_FAIL;" & parts(2) & ";active doc is not this part: " & act.GetTitle: nFail = nFail + 1
+            Else
+                pd.ShowConfiguration2 parts(1)
+                okS = pd.Extension.SaveAs(outDir & "stl\" & parts(2), swSaveAsCurrentVersion, swSaveAsOptions_Silent + swSaveAsOptions_Copy, Nothing, e, w)
+                If okS And Dir(outDir & "stl\" & parts(2)) <> "" Then
+                    nExp = nExp + 1
+                    Print #fLog, "#EXPORT_OK;" & parts(2) & ";bytes=" & FileLen(outDir & "stl\" & parts(2))
+                Else
+                    nFail = nFail + 1
+                    Print #fLog, "#EXPORT_FAIL;" & parts(2) & ";saveas e=" & e & " w=" & w
+                End If
+            End If
+            swApp.CloseDoc pd.GetTitle
+        End If
+    Next i
     Print #fLog, "#INSTANCES=" & nInst & " STL_EXPORTED=" & nExp & " STL_FAILED=" & nFail & " SECONDS=" & Format(Timer - t0, "0.0")
     Print #fLog, "#EXPORT_DONE"
     Close #fLog
