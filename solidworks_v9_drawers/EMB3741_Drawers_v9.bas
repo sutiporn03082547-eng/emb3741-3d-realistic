@@ -556,10 +556,12 @@ Private Function Mate2Planes(ad As SldWorks.ModelDoc2, aa As SldWorks.AssemblyDo
     Dim ok As Boolean, ok1 As Boolean, ok2 As Boolean, er As Long, m As Object, how As String
     Dim p1 As Variant, p2 As Variant, f1 As SldWorks.Feature, f2 As SldWorks.Feature
     ad.ClearSelection2 True
-    ok = ad.Extension.SelectByID2(s1, "PLANE", 0, 0, 0, False, 1, Nothing, 0)
-    ok = ok And ad.Extension.SelectByID2(s2, "PLANE", 0, 0, 0, True, 1, Nothing, 0)
+    ' COM may return True as 1: never use Not/And on these results, compare with False
+    ok1 = ad.Extension.SelectByID2(s1, "PLANE", 0, 0, 0, False, 1, Nothing, 0)
+    ok2 = False
+    If ok1 <> False Then ok2 = ad.Extension.SelectByID2(s2, "PLANE", 0, 0, 0, True, 1, Nothing, 0)
     how = "BYNAME"
-    If Not ok Then
+    If ok1 = False Or ok2 = False Then
         how = "BYFEATURE"
         ad.ClearSelection2 True
         p1 = Split(s1, "@"): p2 = Split(s2, "@")
@@ -570,7 +572,7 @@ Private Function Mate2Planes(ad As SldWorks.ModelDoc2, aa As SldWorks.AssemblyDo
         End If
         ok1 = f1.Select2(False, 1)
         ok2 = f2.Select2(True, 1)
-        If Not (ok1 And ok2) Then Mate2Planes = "FAIL_SELECT(" & ok1 & "," & ok2 & ")": Exit Function
+        If ok1 = False Or ok2 = False Then Mate2Planes = "FAIL_SELECT(" & ok1 & "," & ok2 & ")": Exit Function
     End If
     Set m = aa.AddMate5(mtype, swMateAlignALIGNED, False, d, dmax, dmin, 0, 0, 0, 0, 0, False, False, 0, er)
     If m Is Nothing Or er <> 1 Then Mate2Planes = "FAIL_MATE_" & how & " err=" & er Else Mate2Planes = "OK"
@@ -766,7 +768,7 @@ Sub BUILD_v9()
     If nErr = 0 Then
         okSave = ad.Save3(swSaveAsOptions_Silent, e, w)
         LogLine "ASM_SAVE=" & okSave & " errors=" & e & " warnings=" & w
-        If Not okSave Then
+        If okSave = False Then
             LogLine "ASM_READONLY_NOW=" & ad.IsOpenedReadOnly
             ' list referenced documents that are open read-only (they block Save3)
             Dim vd As Variant, md As SldWorks.ModelDoc2, seen As String
