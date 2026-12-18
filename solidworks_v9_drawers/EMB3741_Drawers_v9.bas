@@ -21,6 +21,7 @@ Dim swApp As SldWorks.SldWorks
 Dim logPath As String
 Dim stage As String
 Dim nErr As Long
+Dim lastMate As Object
 
 ' log is reopened for every line, so nothing is lost if a run stops
 Private Sub InitLog(ByVal p As String)
@@ -552,7 +553,8 @@ End Function
 
 ' s1/s2 = "Plane@Component@Assembly"
 Private Function Mate2Planes(ad As SldWorks.ModelDoc2, aa As SldWorks.AssemblyDoc, ByVal s1 As String, ByVal s2 As String, _
-                             ByVal mtype As Long, ByVal d As Double, ByVal dmax As Double, ByVal dmin As Double) As String
+                             ByVal mtype As Long, ByVal d As Double, ByVal dmax As Double, ByVal dmin As Double, _
+                             Optional ByVal flipIt As Boolean = False) As String
     Dim ok As Boolean, ok1 As Boolean, ok2 As Boolean, er As Long, m As Object, how As String
     Dim p1 As Variant, p2 As Variant, f1 As SldWorks.Feature, f2 As SldWorks.Feature
     ad.ClearSelection2 True
@@ -574,8 +576,33 @@ Private Function Mate2Planes(ad As SldWorks.ModelDoc2, aa As SldWorks.AssemblyDo
         ok2 = f2.Select2(True, 1)
         If ok1 = False Or ok2 = False Then Mate2Planes = "FAIL_SELECT(" & ok1 & "," & ok2 & ")": Exit Function
     End If
-    Set m = aa.AddMate5(mtype, swMateAlignALIGNED, False, d, dmax, dmin, 0, 0, 0, 0, 0, False, False, 0, er)
+    Set m = aa.AddMate5(mtype, swMateAlignALIGNED, flipIt, d, dmax, dmin, 0, 0, 0, 0, 0, False, False, 0, er)
+    Set lastMate = m
     If m Is Nothing Or er <> 1 Then Mate2Planes = "FAIL_MATE_" & how & " err=" & er Else Mate2Planes = "OK"
+End Function
+
+' distance mate, then rebuild and check the component Z; if the solver put it on the
+' wrong side, delete that mate and add it again with the other flip
+Private Function MateDistZ(ad As SldWorks.ModelDoc2, aa As SldWorks.AssemblyDoc, ByVal s1 As String, ByVal s2 As String, _
+                           ByVal d As Double, ByVal dmax As Double, ByVal dmin As Double, ByVal compName As String, ByVal wantZ As Double) As String
+    Dim r As String, attempt As Integer, fl As Boolean, c As SldWorks.Component2, t As Variant, mf As SldWorks.Feature
+    fl = True
+    For attempt = 1 To 2
+        r = Mate2Planes(ad, aa, s1, s2, swMateDISTANCE, d, dmax, dmin, fl)
+        If r <> "OK" Then MateDistZ = r & "_flip" & fl: Exit Function
+        ad.EditRebuild3
+        Set c = aa.GetComponentByName(compName)
+        t = c.Transform2.ArrayData
+        If Abs(t(11) - wantZ) < 0.0001 Then MateDistZ = "OK_flip" & fl: Exit Function
+        LogLine "STEP;wrong_side;" & compName & ";z=" & MM(t(11)) & ";flip=" & fl
+        Set mf = lastMate
+        ad.ClearSelection2 True
+        mf.Select2 False, 0
+        ad.EditDelete
+        ad.EditRebuild3
+        fl = Not fl
+    Next attempt
+    MateDistZ = "FAIL_SIDE"
 End Function
 
 Sub BUILD_v9()
@@ -675,8 +702,7 @@ Sub BUILD_v9()
             LogLine "STEP;tn=" & tn & ";y=" & MM(t(10)) & ";z=" & MM(t(11))
             If tn >= 1 And tn <= 7 Then
                 stage = "tray_mate " & tnm: LogLine "STEP;mate25;" & tnm
-                r1 = Mate2Planes(ad, aa, "Front Plane@" & tnm & "@" & at, "Front Plane@01_Cart_Body_BAILIDA-1@" & at, swMateDISTANCE, 0.025, 0, 0)
-                ad.EditRebuild3
+                r1 = MateDistZ(ad, aa, "Front Plane@" & tnm & "@" & at, "Front Plane@01_Cart_Body_BAILIDA-1@" & at, 0.025, 0, 0, tnm, 0.025)
                 trayName(tn) = tnm: trayY(tn) = t(10): nT = nT + 1
                 LogLine "TRAY;T" & tn & ";" & tnm & ";mate=" & r1 & ";xf=" & XfStr(c)
             End If
@@ -736,10 +762,10 @@ Sub BUILD_v9()
                         If ci = 3 Then pcol = "Right Plane" Else pcol = "P_COL" & ci
                         r1 = Mate2Planes(ad, aa, "Right Plane@" & bn.Name2 & "@" & at, pcol & "@" & sh.Name2 & "@" & at, swMateCOINCIDENT, 0, 0, 0)
                         r2 = Mate2Planes(ad, aa, "Top Plane@" & bn.Name2 & "@" & at, "Top Plane@" & sh.Name2 & "@" & at, swMateCOINCIDENT, 0, 0, 0)
-                        r3 = Mate2Planes(ad, aa, "Front Plane@" & bn.Name2 & "@" & at, "STOP@" & sh.Name2 & "@" & at, swMateDISTANCE, 1#, 1# + TRAVEL, 1#)
+                        r3 = MateDistZ(ad, aa, "Front Plane@" & bn.Name2 & "@" & at, "STOP@" & sh.Name2 & "@" & at, 1#, 1# + TRAVEL, 1#, bn.Name2, 0.025)
                         If r1 = "OK" Then nMateOK = nMateOK + 1
                         If r2 = "OK" Then nMateOK = nMateOK + 1
-                        If r3 = "OK" Then nMateOK = nMateOK + 1
+                        If Left(r3, 2) = "OK" Then nMateOK = nMateOK + 1
                         LogLine "BIN;T" & tn & ";ID" & ci & ";" & bn.Name2 & ";mates=" & r1 & "," & r2 & "," & r3 & ";xf=" & XfStr(bn)
                     End If
                 Next ci
