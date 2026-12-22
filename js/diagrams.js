@@ -48,34 +48,34 @@ export function renderPhotoWiringTab(container) {
         <rect x="18" y="14" width="465" height="28" rx="8" fill="#1e293b"/>
         <text x="32" y="33" font-size="13.5" font-weight="700" fill="#fff">ภาคชาร์จ AC (รูยางกันบาด + ขอแขวน) + คอม AIO 15.6" (เสา SXP)</text>
 
-        <rect x="18" y="452" width="520" height="28" rx="8" fill="#dc2626"/>
-        <text x="32" y="471" font-size="13.5" font-weight="700" fill="#fff">ภาค 12V: Delta EADP-120GRA → WP-665A2 (12CH+GND+LED) → พัดลม Sunon</text>
+        <rect x="18" y="452" width="270" height="28" rx="8" fill="#dc2626"/>
+        <text x="32" y="471" font-size="13.5" font-weight="700" fill="#fff">ภาค 12V: Delta → WP-665A2</text>
 
         <!-- AC & Signal Paths -->
         <path d="M88 168 V238" fill="none" stroke="#94a3b8" stroke-width="5"/>
-        <text x="96" y="208" font-size="12" fill="#475569" font-weight="600">สาย AC ของ EcoFlow</text>
+        <text x="96" y="208" font-size="12" fill="#475569" font-weight="600">สาย AC</text>
         <path d="M156 296 H204" fill="none" stroke="#94a3b8" stroke-width="5"/>
-        <text x="158" y="287" font-size="11.5" fill="#475569" font-weight="600">ลอดรูยาง</text>
+        <text x="160" y="287" font-size="11" fill="#475569" font-weight="600">รูยาง</text>
 
         <!-- EcoFlow AC1 -> AIO 15.6" -->
         <path d="M416 218 H520 V110 H700" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linejoin="round"/>
-        <text x="454" y="100" font-size="12" fill="#475569" font-weight="700">AC 1 → เลี้ยงคอม AIO 15.6" (รางขวาขึ้นเสา SXP)</text>
+        <text x="530" y="100" font-size="12" fill="#475569" font-weight="700">AC 1 → คอม AIO</text>
 
         <!-- EcoFlow AC2 -> Delta EADP-120GRA -->
         <path d="M310 416 V505" fill="none" stroke="#94a3b8" stroke-width="5"/>
-        <text x="318" y="465" font-size="12" fill="#475569" font-weight="700">AC 2 → Delta EADP-120GRA (วางหลัง EcoFlow)</text>
+        <text x="318" y="440" font-size="12" fill="#475569" font-weight="700">AC 2 → Delta (หลัง EcoFlow)</text>
 
         <!-- Scanner USB -> AIO -->
         <path d="M956 110 H1026" fill="none" stroke="#2563eb" stroke-width="4"/>
         <text x="964" y="100" font-size="12" fill="#2563eb" font-weight="700">USB ตรง</text>
 
         <!-- AIO Built-in RS-485 -> Waveshare Relay (D) x5 directly -->
-        <path d="M828 198 V338" fill="none" stroke="#8b3dff" stroke-width="4.5"/>
-        <text x="838" y="274" font-size="12.5" fill="#7c3aed" font-weight="700">RS-485 ในตัว AIO → บอร์ด B1–B5 (ราง DIN 3 แถวช่องล่าง)</text>
+        <path d="M828 198 V300 H1002 V338" fill="none" stroke="#8b3dff" stroke-width="4.5" stroke-linejoin="round"/>
+        <text x="838" y="262" font-size="12.5" fill="#7c3aed" font-weight="700">RS-485 ในตัว AIO → B1→B2→B3→B4→B5</text>
 
         <!-- 12V Red Direct: Delta EADP-120GRA -> WP-665A2 (No red main switch!) -->
         <path d="M406 560 H616" fill="none" stroke="#ef4444" stroke-width="4.5"/>
-        <text x="448" y="548" font-size="12" fill="#dc2626" font-weight="700">+12V 10A ตรงเข้า WP-665A2 (ตัดสวิตช์แดงออก)</text>
+        <text x="440" y="548" font-size="12" fill="#dc2626" font-weight="700">+12V 10A → WP-665A2</text>
 
         <!-- WP-665A2 -> Relay V+ (F1-F5 2A) -->
         <path d="M812 522 H870 V416 H900" fill="none" stroke="#ef4444" stroke-width="4" stroke-linejoin="round"/>
@@ -97,9 +97,9 @@ export function renderPhotoWiringTab(container) {
 
         <!-- GND Return -->
         <path d="M295 620 V726 H616" fill="none" stroke="#1e293b" stroke-width="4" stroke-linejoin="round"/>
-        <text x="348" y="716" font-size="12" fill="#1e293b" font-weight="700">GND −V หลักจาก Delta → บัส GND ในตัว WP-665A2</text>
+        <text x="320" y="716" font-size="12" fill="#1e293b" font-weight="700">GND Delta → บัส GND WP-665A2</text>
         <path d="M1186 644 V726 H812" fill="none" stroke="#1e293b" stroke-width="4" stroke-linejoin="round"/>
-        <text x="920" y="716" font-size="12" fill="#1e293b" font-weight="700">สายดำกลอน (GND รวมประจำชั้น) + บอร์ด → บัส GND WP-665A2</text>
+        <text x="920" y="716" font-size="12" fill="#1e293b" font-weight="700">สายดำกลอน + บอร์ด → บัส GND</text>
 
         <!-- CARDS -->
         <g filter="url(#cardShadow)" transform="translate(24,58)">
@@ -198,13 +198,13 @@ export function renderPhotoWiringTab(container) {
           <rect width="196" height="72" rx="14" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
           <circle cx="38" cy="36" r="22" fill="#1e293b"/>
           <circle cx="38" cy="36" r="7" fill="#94a3b8"/>
-          <text x="122" y="32" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Sunon 80×80×25 mm</text>
-          <text x="122" y="50" text-anchor="middle" font-size="10.5" fill="#64748b">2 Ball Bearing · ฿188 · ฟิวส์ F11</text>
+          <text x="130" y="32" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Sunon 80 mm</text>
+          <text x="130" y="50" text-anchor="middle" font-size="10.5" fill="#64748b">฿188 · ฟิวส์ F11</text>
         </g>
 
         <rect x="24" y="772" width="1192" height="26" rx="6" fill="#ecfdf5" stroke="#a7f3d0"/>
         <text x="38" y="789" font-size="12" font-weight="600" fill="#065f46">
-          แบบล่าสุด (SolidWorks v8): ตัด C14 + สวิตช์แดงออก · WP-665A2 มีบัส GND+LED ในตัว · RS-485 เรียง ID1→ID5 · กลอน 1–7 = B1 … 29–35 = B5
+          แบบล่าสุด (SolidWorks v9): ตัด C14 + สวิตช์แดงออก · WP-665A2 มีบัส GND+LED ในตัว · RS-485 เรียง ID1→ID5 · กลอน 1–7 = B1 … 29–35 = B5
         </text>
       </svg>
     </div>
@@ -225,8 +225,8 @@ export function renderDetailTab(container, mode = 'adp', onModeChange) {
     ['กลอนเหล็ก 12V 4 สาย', 'XG-07A/C สีดำ 12V 4 สาย', '35', '฿6,475 (฿185×35)', 'บจก. เอส. สมาร์ทเทค · 1 กลอนต่อ 1 ลิ้นชัก · แดง/ดำ (ไฟ) + ขาว/น้ำเงิน (เซนเซอร์)'],
     ['ราง DIN / Wire Duct / ปลั๊ก 12-Pin ×7 / สายไฟ', 'อุปกรณ์ติดตั้ง', '1 ชุด', '฿1,500', 'SPE บ้านหม้อ'],
     ['ฝาหลังช่องล่าง', 'รูยางกันบาด (Cable Grommet) + ขอแขวนสาย', '1 ชุด', '—', 'ตัดเต้ารับ C14 และสวิตช์หลักแดงออก ลอดสาย AC EcoFlow คล้องขอหลังรถ'],
-    ['<span style="color:#6d4aff">รวมอุปกรณ์ระบบใหม่</span>', '', '', '<b>฿68,601</b>', 'ระบบเดิม ฿64,585 (ต่าง +฿4,016, +6.2%)'],
-    ['<span style="color:#6d4aff">รวมทั้งคัน (+ โครงรถ BAILIDA ~฿55,000)</span>', '', '', '<b>~฿123,601</b>', 'ราคาปกติรวม VAT 7% (ไม่ใช้ราคาโปร)'],
+    ['<span style="color:#6d4aff">รวมอุปกรณ์ระบบใหม่</span>', '', '', '<b>฿68,601</b>', 'คันเก่า ฿92,720 → ถูกลง ฿24,119 (−26.0%) · ยังไม่รวมรางและกล่องลิ้นชักแยก 35 ใบ (รอราคา)'],
+    ['<span style="color:#6d4aff">รวมทั้งคัน (+ โครงรถ BAILIDA ~฿55,000)</span>', '', '', '<b>~฿123,601</b>', 'คันเก่า ~฿147,720 · ราคาปกติรวม VAT 7% (ไม่ใช้ราคาโปร)'],
   ];
 
   const wireRows = [
@@ -244,7 +244,7 @@ export function renderDetailTab(container, mode = 'adp', onModeChange) {
     ['W10', 'Waveshare B1–B5 ขั้ว NO CH1–7', 'กลอน XG-07A/C ×35 สายแดง (+)', 'แดง', '0.5 mm²', 'ผ่านปลั๊ก 12-Pin ของแต่ละชั้น (ขา 1–5)'],
     ['W11', 'กลอน XG-07A/C สายดำ (−)', 'WP-665A2 บัส GND ในตัว', 'ดำ', '16 AWG (GND รวมประจำชั้น)', 'รวบ 5 เส้น/ชั้น เข้าปลั๊ก 12-Pin ขา 6'],
     ['W12', 'กลอน สายขาว (SW1) / สายน้ำเงิน (SW2)', 'Waveshare ขั้ว DI1–7 / DGND รวม', 'ขาว / น้ำเงิน', '0.3–0.5 mm²', 'Passive Dry Contact (COM ของ DI ไม่ต่อ) · ปลั๊ก 12-Pin ขา 7–11 / 12'],
-    ['W13', 'AIO 15.6" พอร์ต RS-485 ในตัว', 'B1 → B2 → B3 → B4 → B5 (A+/B−/GND)', 'คู่ตีเกลียวมีชีลด์', 'AWG22–24', 'ลงเสา SXP → รางซ้าย → ราง DIN 3 แถว · R120Ω ปลายสาย'],
+    ['W13', 'AIO 15.6" พอร์ต RS-485 ในตัว', 'B1 → B2 → B3 → B4 → B5 (A+/B−/GND)', 'คู่ตีเกลียวมีชีลด์', 'AWG22–24', 'ลงเสา SXP → รางซ้าย → ราง DIN 3 แถว · R120Ω ปลายสาย (รอยืนยัน)'],
   ];
 
   container.innerHTML = `
@@ -285,11 +285,11 @@ export function renderDetailTab(container, mode = 'adp', onModeChange) {
           <tr><th>บอร์ด (ID)</th><th>ฟิวส์ WP-665A2</th><th>CH1 / DI1</th><th>CH2 / DI2</th><th>CH3 / DI3</th><th>CH4 / DI4</th><th>CH5 / DI5</th><th>CH6 / DI6</th><th>CH7 / DI7</th><th>CH8 / DI8</th></tr>
         </thead>
         <tbody>
-          <tr><td><b>B1 (ID1) · แถว 3 หน้า</b></td><td class="mono">F1 2A / F6 5A</td><td>กลอน 1 (ชั้น 1 ID1)</td><td>กลอน 2 (ชั้น 1 ID2)</td><td>กลอน 3 (ชั้น 1 ID3)</td><td>กลอน 4 (ชั้น 1 ID4)</td><td>กลอน 5 (ชั้น 1 ID5)</td><td>กลอน 6 (ชั้น 2 ID1)</td><td>กลอน 7 (ชั้น 2 ID2)</td><td>สำรอง</td></tr>
-          <tr><td><b>B2 (ID2) · แถว 2 กลาง</b></td><td class="mono">F2 2A / F7 5A</td><td>กลอน 8 (ชั้น 2 ID3)</td><td>กลอน 9 (ชั้น 2 ID4)</td><td>กลอน 10 (ชั้น 2 ID5)</td><td>กลอน 11 (ชั้น 3 ID1)</td><td>กลอน 12 (ชั้น 3 ID2)</td><td>กลอน 13 (ชั้น 3 ID3)</td><td>กลอน 14 (ชั้น 3 ID4)</td><td>สำรอง</td></tr>
-          <tr><td><b>B3 (ID3) · แถว 2 กลาง</b></td><td class="mono">F3 2A / F8 5A</td><td>กลอน 15 (ชั้น 3 ID5)</td><td>กลอน 16 (ชั้น 4 ID1)</td><td>กลอน 17 (ชั้น 4 ID2)</td><td>กลอน 18 (ชั้น 4 ID3)</td><td>กลอน 19 (ชั้น 4 ID4)</td><td>กลอน 20 (ชั้น 4 ID5)</td><td>กลอน 21 (ชั้น 5 ID1)</td><td>สำรอง</td></tr>
-          <tr><td><b>B4 (ID4) · แถว 1 หลัง</b></td><td class="mono">F4 2A / F9 5A</td><td>กลอน 22 (ชั้น 5 ID2)</td><td>กลอน 23 (ชั้น 5 ID3)</td><td>กลอน 24 (ชั้น 5 ID4)</td><td>กลอน 25 (ชั้น 5 ID5)</td><td>กลอน 26 (ชั้น 6 ID1)</td><td>กลอน 27 (ชั้น 6 ID2)</td><td>กลอน 28 (ชั้น 6 ID3)</td><td>สำรอง</td></tr>
-          <tr><td><b>B5 (ID5) · แถว 1 หลัง</b></td><td class="mono">F5 2A / F10 5A</td><td>กลอน 29 (ชั้น 6 ID4)</td><td>กลอน 30 (ชั้น 6 ID5)</td><td>กลอน 31 (ชั้น 7 ID1)</td><td>กลอน 32 (ชั้น 7 ID2)</td><td>กลอน 33 (ชั้น 7 ID3)</td><td>กลอน 34 (ชั้น 7 ID4)</td><td>กลอน 35 (ชั้น 7 ID5)</td><td>สำรอง</td></tr>
+          <tr><td><b>B1 (ID1) · แถวหน้า ซ้าย</b></td><td class="mono">F1 2A / F6 5A</td><td>กลอน 1 (ชั้น 1 ID1)</td><td>กลอน 2 (ชั้น 1 ID2)</td><td>กลอน 3 (ชั้น 1 ID3)</td><td>กลอน 4 (ชั้น 1 ID4)</td><td>กลอน 5 (ชั้น 1 ID5)</td><td>กลอน 6 (ชั้น 2 ID1)</td><td>กลอน 7 (ชั้น 2 ID2)</td><td>สำรอง</td></tr>
+          <tr><td><b>B2 (ID2) · แถวหน้า กลาง</b></td><td class="mono">F2 2A / F7 5A</td><td>กลอน 8 (ชั้น 2 ID3)</td><td>กลอน 9 (ชั้น 2 ID4)</td><td>กลอน 10 (ชั้น 2 ID5)</td><td>กลอน 11 (ชั้น 3 ID1)</td><td>กลอน 12 (ชั้น 3 ID2)</td><td>กลอน 13 (ชั้น 3 ID3)</td><td>กลอน 14 (ชั้น 3 ID4)</td><td>สำรอง</td></tr>
+          <tr><td><b>B3 (ID3) · แถวหน้า ขวา</b></td><td class="mono">F3 2A / F8 5A</td><td>กลอน 15 (ชั้น 3 ID5)</td><td>กลอน 16 (ชั้น 4 ID1)</td><td>กลอน 17 (ชั้น 4 ID2)</td><td>กลอน 18 (ชั้น 4 ID3)</td><td>กลอน 19 (ชั้น 4 ID4)</td><td>กลอน 20 (ชั้น 4 ID5)</td><td>กลอน 21 (ชั้น 5 ID1)</td><td>สำรอง</td></tr>
+          <tr><td><b>B4 (ID4) · แถวหลัง ซ้าย</b></td><td class="mono">F4 2A / F9 5A</td><td>กลอน 22 (ชั้น 5 ID2)</td><td>กลอน 23 (ชั้น 5 ID3)</td><td>กลอน 24 (ชั้น 5 ID4)</td><td>กลอน 25 (ชั้น 5 ID5)</td><td>กลอน 26 (ชั้น 6 ID1)</td><td>กลอน 27 (ชั้น 6 ID2)</td><td>กลอน 28 (ชั้น 6 ID3)</td><td>สำรอง</td></tr>
+          <tr><td><b>B5 (ID5) · แถวหลัง กลาง</b></td><td class="mono">F5 2A / F10 5A</td><td>กลอน 29 (ชั้น 6 ID4)</td><td>กลอน 30 (ชั้น 6 ID5)</td><td>กลอน 31 (ชั้น 7 ID1)</td><td>กลอน 32 (ชั้น 7 ID2)</td><td>กลอน 33 (ชั้น 7 ID3)</td><td>กลอน 34 (ชั้น 7 ID4)</td><td>กลอน 35 (ชั้น 7 ID5)</td><td>สำรอง</td></tr>
           <tr><td><b>พัดลม Sunon 80 mm</b></td><td class="mono">F11 1A / บัส GND</td><td colspan="8">2 Ball Bearing · ติดฝาหลังช่องล่าง ดูดลมร้อนออก · ช่อง F12 สำรอง</td></tr>
         </tbody>
       </table>
