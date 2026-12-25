@@ -838,3 +838,55 @@ aside::-webkit-scrollbar-thumb {
     max-height: none;
   }
 }
+
+/* v5.2: compact phone layout — 3D view reachable without long scrolling */
+@media (max-width: 640px) {
+  .app-header .sub {
+    font-size: 12.5px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .spec-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .spec-pill {
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+  .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs button {
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+  #hud-tip,
+  .hint {
+    display: none;
+  }
+  .stage-top-hud {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .hud-actions {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .hud-lighting button {
+    white-space: nowrap;
+    padding: 6px 8px;
+  }
+  .hud-toggle-btn {
+    white-space: nowrap;
+    font-size: 12px;
+  }
+}

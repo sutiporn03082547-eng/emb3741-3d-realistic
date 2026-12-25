@@ -396,31 +396,6 @@ export function makePerforatedMetalTexture() {
 }
 
 /**
- * E-Stop Red Mushroom Cap Texture with Reset Arrows
- */
-export function makeEStopTexture() {
-  const { c, ctx } = makeCanvas(256, 256);
-  ctx.fillStyle = '#dc2626';
-  ctx.fillRect(0, 0, 256, 256);
-
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 10;
-  ctx.beginPath();
-  ctx.arc(128, 128, 68, 0.3, 1.8);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(128, 128, 68, Math.PI + 0.3, Math.PI + 1.8);
-  ctx.stroke();
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '700 28px "JetBrains Mono", monospace';
-  ctx.textAlign = 'center';
-  ctx.fillText('STOP', 128, 138);
-
-  return toTex(c);
-}
-
-/**
  * Studio Floor Subtle Grid & Radial Shadow Texture
  */
 export function makeStudioFloorTexture() {

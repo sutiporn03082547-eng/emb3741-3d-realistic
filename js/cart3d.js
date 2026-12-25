@@ -10,7 +10,7 @@ import {
   makeRelayFaceplateTexture,
   makePerforatedMetalTexture,
   makeStudioFloorTexture,
-} from './textures.js?v=5.0';
+} from './textures.js?v=5.1';
 
 /**
  * 1:1 Exact Millimeter Coordinate System (Machan EMB3741 + SolidWorks v4):

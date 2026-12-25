@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=4.7" />
+  <link rel="stylesheet" href="css/styles.css?v=5.2" />
   <script type="importmap">
     {
       "imports": {
@@ -113,7 +113,7 @@
         <div class="box" id="wires-box">
           <h3>แสดง/ซ่อนชุดสายไฟ 3D</h3>
           <label class="chk"><input type="checkbox" data-w="v12" checked /> <i class="sw" style="background:#ef4444"></i> +12V (บอร์ด/กลอน/พัดลม)</label>
-          <label class="chk"><input type="checkbox" data-w="gnd" checked /> <i class="sw" style="background:#334155"></i> GND (สายลบ)</label>
+          <label class="chk"><input type="checkbox" data-w="gnd" checked /> <i class="sw" style="background:#334155;outline:1px solid #94a3b8"></i> GND (สายลบ)</label>
           <label class="chk"><input type="checkbox" data-w="ac" checked /> <i class="sw" style="background:#94a3b8"></i> AC 220V (AIO + Delta)</label>
           <label class="chk"><input type="checkbox" data-w="rs485" checked /> <i class="sw" style="background:#a855f7"></i> RS-485 (จาก AIO → B1–B5)</label>
           <label class="chk"><input type="checkbox" data-w="sensor" checked /> <i class="sw" style="background:#10b981"></i> เซนเซอร์กลอน → DI</label>
@@ -139,8 +139,8 @@
   <section id="vdetail" class="view"></section>
 
   <script type="module">
-    import { EMB3741Viewer, COMPONENTS_META } from './js/cart3d.js?v=5.0';
-    import { renderPhotoWiringTab, renderDetailTab } from './js/diagrams.js?v=5.1';
+    import { EMB3741Viewer, COMPONENTS_META } from './js/cart3d.js?v=5.1';
+    import { renderPhotoWiringTab, renderDetailTab } from './js/diagrams.js?v=5.2';
 
     const stageEl = document.getElementById('stage');
     const labelsEl = document.getElementById('labels');

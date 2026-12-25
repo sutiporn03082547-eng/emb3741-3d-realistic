@@ -26,7 +26,7 @@ export function renderPhotoWiringTab(container) {
     <div class="legend">
       <span><i class="sw" style="background:#94a3b8"></i>AC 220V (ลอดรูยางกันบาดคล้องขอหลังรถ)</span>
       <span><i class="sw" style="background:#ef4444"></i>+12V (Delta EADP-120GRA → WP-665A2)</span>
-      <span><i class="sw" style="background:#1e293b"></i>GND (บัสใน WP-665A2)</span>
+      <span><i class="sw" style="background:#1e293b;outline:1px solid #94a3b8"></i>GND (บัสใน WP-665A2)</span>
       <span><i class="sw" style="background:#8b3dff"></i>RS-485 ตรงจาก AIO → B1–B5</span>
       <span><i class="sw" style="background:#2563eb"></i>USB สแกนเนอร์ Honeywell 1470g → AIO</span>
       <span><i class="sw" style="background:#10b981"></i>เซนเซอร์กลอน (ขาว → DI, น้ำเงิน → DGND)</span>
